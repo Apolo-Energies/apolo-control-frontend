@@ -254,8 +254,13 @@
                 </select>
               </td>
               <td class="px-4 py-3 max-w-[200px]">
-                <p class="font-medium text-foreground truncate" [title]="r.clienteNombre ?? r.clienteId">
-                  {{ r.clienteNombre ?? r.clienteId }}
+                <p class="font-medium text-foreground flex items-center gap-1.5 min-w-0" [title]="r.clienteNombre ?? r.clienteId">
+                  @if (empresaIcon(r.empresa); as ei) {
+                    <span class="shrink-0 inline-flex" [title]="empresaIconTitle(r.empresa)">
+                      <ui-icon [name]="ei" [size]="14" [class]="empresaIconClass(r.empresa)" />
+                    </span>
+                  }
+                  <span class="truncate">{{ r.clienteNombre ?? r.clienteId }}</span>
                 </p>
                 @if (r.clienteNif) {
                   <p class="text-xs text-muted-foreground font-mono">{{ r.clienteNif }}</p>

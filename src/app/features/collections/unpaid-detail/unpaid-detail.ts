@@ -580,6 +580,12 @@ export class UnpaidDetail implements OnInit {
     const nombre  = imp.clienteNombre ?? 'cliente';
     const factura = imp.numeroFactura ?? '—';
     const importe = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(imp.importePendiente ?? 0);
+
+    // Gas: marca, IBAN y suministro propios de Apolo Gas. Resto (Apolo / Vibra / históricos) → eléctrico.
+    if (imp.empresa === 'APOLO_GAS') {
+      return `Hola ${nombre}, buen día.\n\nLe escribimos desde Apolo Gas, su compañía de suministro de gas, para informarle de que tenemos constancia de un impago en su cuenta:\nNº de factura: ${factura}\nImporte pendiente: ${importe}\nTransferencia a: ES36 2100 8621 1602 0013 4607\nLe agradeceríamos que regularizara este importe a la mayor brevedad posible, con el fin de evitar cualquier interrupción en su suministro.\n\nUna vez realizado el pago, le rogamos nos facilite el comprobante del mismo.\n\nGracias por su atención. Quedamos a su disposición para cualquier consulta.\n\nEquipo de Apolo Gas`;
+    }
+
     return `Hola ${nombre}, buen día.\n\nLe escribimos desde Apolo Energies, su compañía de suministro eléctrico, para informarle de que tenemos constancia de un impago en su cuenta:\nNº de factura: ${factura}\nImporte pendiente: ${importe}\nTransferencia a: ES96 0049 5332 1822 1000 5857\nLe agradeceríamos que regularizara este importe a la mayor brevedad posible, con el fin de evitar cualquier interrupción en su suministro.\n\nUna vez realizado el pago, le rogamos nos facilite el comprobante del mismo.\n\nGracias por su atención. Quedamos a su disposición para cualquier consulta.\n\nEquipo de Apolo Energies`;
   }
 

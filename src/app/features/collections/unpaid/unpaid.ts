@@ -12,7 +12,7 @@ import { StatusBadge, StatusTone } from '../../../shared/components/status-badge
 import { Pagination } from '../../../shared/components/pagination/pagination';
 import { FormDialog } from '../../../shared/components/form-dialog/form-dialog';
 import { KpiCard } from '../../../shared/components/kpi-card/kpi-card';
-import { Icon } from '../../../shared/icons/icon';
+import { Icon, IconName } from '../../../shared/icons/icon';
 
 import { GestionImpagoService } from '../../../core/services/gestion-impago.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -1272,7 +1272,25 @@ export class Unpaid implements OnDestroy {
     const nombre  = r.clienteNombre ?? 'cliente';
     const factura = r.numeroFactura ?? '—';
     const importe = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(r.importePendiente ?? 0);
+
+    // Gas: marca, IBAN y suministro propios de Apolo Gas. Resto (Apolo / Vibra / históricos) → eléctrico.
+    if (r.empresa === 'APOLO_GAS') {
+      return `Hola ${nombre}, buen día.\n\nLe escribimos desde Apolo Gas, su compañía de suministro de gas, para informarle de que tenemos constancia de un impago en su cuenta:\nNº de factura: ${factura}\nImporte pendiente: ${importe}\nTransferencia a: ES36 2100 8621 1602 0013 4607\nLe agradeceríamos que regularizara este importe a la mayor brevedad posible, con el fin de evitar cualquier interrupción en su suministro.\n\nUna vez realizado el pago, le rogamos nos facilite el comprobante del mismo.\n\nGracias por su atención. Quedamos a su disposición para cualquier consulta.\n\nEquipo de Apolo Gas`;
+    }
+
     return `Hola ${nombre}, buen día.\n\nLe escribimos desde Apolo Energies, su compañía de suministro eléctrico, para informarle de que tenemos constancia de un impago en su cuenta:\nNº de factura: ${factura}\nImporte pendiente: ${importe}\nTransferencia a: ES96 0049 5332 1822 1000 5857\nLe agradeceríamos que regularizara este importe a la mayor brevedad posible, con el fin de evitar cualquier interrupción en su suministro.\n\nUna vez realizado el pago, le rogamos nos facilite el comprobante del mismo.\n\nGracias por su atención. Quedamos a su disposición para cualquier consulta.\n\nEquipo de Apolo Energies`;
+  }
+
+  // ── Icono de empresa (electricidad / gas) para la celda de cliente ───────────
+  // Apolo → rayo (luz) · Apolo Gas → llama · Vibra u otras / históricos → nada.
+  protected empresaIcon(e: Empresa | null): IconName | null {
+    return e === 'APOLO' ? 'bolt' : e === 'APOLO_GAS' ? 'flame' : null;
+  }
+  protected empresaIconClass(e: Empresa | null): string {
+    return e === 'APOLO' ? 'text-amber-500' : e === 'APOLO_GAS' ? 'text-sky-500' : '';
+  }
+  protected empresaIconTitle(e: Empresa | null): string {
+    return e === 'APOLO' ? 'Electricidad (Apolo)' : e === 'APOLO_GAS' ? 'Gas (Apolo Gas)' : '';
   }
 
   // ── Display helpers ───────────────────────────────────────────────────────
