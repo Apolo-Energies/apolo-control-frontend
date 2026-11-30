@@ -57,16 +57,21 @@
                 <div class="inline-flex items-center justify-end gap-1">
                   @if (isAdmin) {
                     <label class="inline-flex items-center gap-1">
-                      <span class="sr-only">Comisión por alta de {{ c.nombre }} en euros{{ c.comisionAlta == null ? ', sin fijar' : '' }}</span>
+                      <span class="sr-only">Comisión por alta de {{ c.nombre }} en euros{{ usaPorDefecto(c) ? ', se aplica la de por defecto' : (c.sinComision ? ', sin fijar' : '') }}</span>
                       <input #com type="number" inputmode="decimal" min="0" step="0.01"
                         [value]="c.comisionAlta ?? ''" [disabled]="saving() === c.clave"
                         (blur)="guardarComision(c, com)" (keyup.enter)="com.blur()"
-                        placeholder="Sin fijar"
-                        class="cell-input w-24 text-end tabular-nums" [class.border-warning]="c.comisionAlta == null" />
+                        [placeholder]="c.comisionPorDefecto ?? 'Sin fijar'"
+                        class="cell-input w-24 text-end tabular-nums" [class.border-warning]="c.sinComision" />
                       <span aria-hidden="true" class="text-muted-foreground">€</span>
                     </label>
+                    @if (usaPorDefecto(c)) {
+                      <span class="text-xs text-muted-foreground">por defecto</span>
+                    }
                   } @else if (c.comisionAlta != null) {
                     {{ eur(c.comisionAlta) }}
+                  } @else if (usaPorDefecto(c)) {
+                    {{ eur(c.comisionPorDefecto) }} <span class="text-xs text-muted-foreground">por defecto</span>
                   } @else {
                     <app-status-badge size="sm" tone="warning">Sin comisión</app-status-badge>
                   }

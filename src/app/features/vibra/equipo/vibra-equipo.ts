@@ -197,6 +197,11 @@ export class VibraEquipo {
     });
   }
 
+  /** Sin comisión propia, se le aplica la de por defecto. */
+  protected usaPorDefecto(c: VibraColaborador): boolean {
+    return c.comisionAlta == null && c.comisionPorDefecto != null;
+  }
+
   /** Guarda al salir del campo o con Enter; vacío o igual al actual no hace nada. */
   protected guardarComision(c: VibraColaborador, input: HTMLInputElement): void {
     const vacio = input.value === '';

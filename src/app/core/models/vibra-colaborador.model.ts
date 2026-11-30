@@ -2,7 +2,10 @@
 export interface VibraColaborador extends DatosFiscalesColaborador {
   clave: string;
   nombre: string;
+  /** La propia (null = no tiene). */
   comisionAlta: number | null;
+  /** Ajuste general que se le aplica si no tiene propia; null = no hay. */
+  comisionPorDefecto: number | null;
   contratosActivos: number;
   sinComision: boolean;
   /** Email de su usuario del portal; null = sin acceso. */
