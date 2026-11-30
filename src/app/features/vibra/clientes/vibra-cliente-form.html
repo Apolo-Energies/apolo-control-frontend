@@ -23,7 +23,7 @@
         pattern="[A-Za-z0-9 .\-]{8,20}" autocomplete="off"
         [attr.aria-describedby]="nif.invalid && (nif.dirty || nif.touched) ? 'cli-nif-error' : null"
         class="border border-border rounded-lg px-3 py-2 bg-input uppercase" />
-      <p id="cli-nif-error" class="error-msg">Error: escribe un DNI, NIE o CIF (p. ej. 12345678Z).</p>
+      <p id="cli-nif-error" class="error-msg">Error: escribe un DNI (8 cifras y letra), NIE o CIF.</p>
     </div>
     <div class="campo sm:col-span-4 flex flex-col gap-1">
       <label for="cli-nombre">{{ m.tipo === 'JURIDICA' ? 'Razón social' : 'Nombre y apellidos' }}</label>
