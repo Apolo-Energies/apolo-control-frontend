@@ -9,6 +9,7 @@ const PERMITIDOS = new Map([
   ['B56263304', 'CIF Apolo Business, S.L. (pie de contratos)'],
   ['B75937250', 'CIF Telkes Energy, S.L. (pie de contratos)'],
   ['ES9600495332182210005857', 'IBAN de cobro de Apolo (mensajes de reclamación)'],
+  ['ES3621008621160200134607', 'IBAN de cobro de Apolo Gas (mensajes de reclamación de impago)'],
 ]);
 
 /** Binarios que no se revisan; todo lo demás se trata como texto. */
