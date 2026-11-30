@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { Sidebar, SidebarSection } from '../../shared/components/sidebar/sidebar';
 import { Header } from '../../shared/components/header/header';
 import { AuthService } from '../../core/auth/auth.service';
@@ -17,11 +19,15 @@ export class Layout {
   private readonly masterData = inject(MasterDataService);
 
   protected readonly mobileOpen = signal(false);
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   constructor() {
     // Fire-and-forget: fetch /v1/master-data and update IDB + signals.
     // Runs once per authenticated session load; concurrent calls collapse automatically.
     void this.masterData.refresh();
+    // Solo <main> se desplaza: el router no lo devuelve arriba al cambiar de pantalla
+    this.router.events.pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.main().nativeElement.scrollTop = 0);
   }
 
   protected readonly sections = computed<SidebarSection[]>(() => {

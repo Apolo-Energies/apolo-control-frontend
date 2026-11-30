@@ -174,6 +174,11 @@
                 <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'fechaFirma', label: 'Firma' }" />
               </th>
             }
+            @if (ver('fechaActivacion')) {
+              <th scope="col" [attr.aria-sort]="ariaSort('fechaActivacionContrato')">
+                <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'fechaActivacionContrato', label: 'Activación' }" />
+              </th>
+            }
             @if (ver('fechaCambio')) {
               <th scope="col" [attr.aria-sort]="ariaSort('fechaCambioComercializadora')">
                 <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'fechaCambioComercializadora', label: 'Cambio' }" />
@@ -182,11 +187,6 @@
             @if (ver('fechaRenovacion')) {
               <th scope="col" [attr.aria-sort]="ariaSort('fechaRenovacion')">
                 <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'fechaRenovacion', label: 'Renovación' }" />
-              </th>
-            }
-            @if (ver('fechaActivacion')) {
-              <th scope="col" [attr.aria-sort]="ariaSort('fechaActivacionContrato')">
-                <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'fechaActivacionContrato', label: 'Activación' }" />
               </th>
             }
             @if (ver('fechaBaja')) {
@@ -231,10 +231,10 @@
         <tbody>
           @for (r of rows(); track r.id) {
             @let m = menus().get(r.id)!;
-            <tr rowLink>
+            <tr>
               <th scope="row" class="vtable-fix">
                 <button type="button" class="cell-clamp2 text-start font-medium hover:underline underline-offset-2"
-                  data-row-primary [title]="r.titular ?? ''" (click)="verDetalle(r.id)">{{ r.titular ?? 'Sin titular' }}</button>
+                  [title]="r.titular ?? ''" (click)="verDetalle(r.id)">{{ r.titular ?? 'Sin titular' }}</button>
                 @if (r.nifCif && puedeAdministrar()) { <span class="cell-sub tabular-nums">{{ r.nifCif }}</span> }
               </th>
               <td data-label="CUPS">
@@ -272,6 +272,7 @@
                 <td data-label="Potencia"><span class="cell-clamp2 text-xs" [title]="r.potenciaOriginal ?? ''">{{ r.potenciaOriginal ?? '—' }}</span></td>
               }
               @if (ver('fechaFirma')) { <td data-label="Firma" class="cell-nowrap tabular-nums">{{ fmtDate(r.fechaFirma) }}</td> }
+              @if (ver('fechaActivacion')) { <td data-label="Activación" class="cell-nowrap tabular-nums">{{ fmtDate(r.fechaActivacionContrato) }}</td> }
               @if (ver('fechaCambio')) {
                 <td data-label="Cambio" class="cell-nowrap tabular-nums">
                   @if (r.fechaCambioComercializadora) {
@@ -284,7 +285,6 @@
                 </td>
               }
               @if (ver('fechaRenovacion')) { <td data-label="Renovación" class="cell-nowrap tabular-nums">{{ fmtDate(r.fechaRenovacion) }}</td> }
-              @if (ver('fechaActivacion')) { <td data-label="Activación" class="cell-nowrap tabular-nums">{{ fmtDate(r.fechaActivacionContrato) }}</td> }
               @if (ver('fechaBaja')) { <td data-label="Baja" class="cell-nowrap tabular-nums">{{ fmtDate(r.fechaBaja) }}</td> }
               @if (ver('comision')) { <td data-label="Comisión" class="cell-num">{{ fmtNumber(r.comisionComercializadora) }}</td> }
               @if (ver('consumo')) { <td data-label="Consumo" class="cell-num">{{ fmtNumber(r.consumo) }}</td> }

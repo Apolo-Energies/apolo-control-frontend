@@ -12,7 +12,6 @@ import { StatusBadge } from '../../../shared/components/status-badge/status-badg
 import { Pagination } from '../../../shared/components/pagination/pagination';
 import { TableSkeleton } from '../../../shared/components/table-skeleton/table-skeleton';
 import { Icon } from '../../../shared/icons/icon';
-import { RowLink } from '../../../shared/directives/row-link';
 import { ActionsMenu, ActionsMenuItem } from '../../../shared/components/actions-menu/actions-menu';
 
 import { VibraAltaService } from '../../../core/services/vibra-alta.service';
@@ -52,9 +51,9 @@ const COLUMNAS_OPCIONALES: { id: ColumnaOpcional; label: string; ancho: number }
   { id: 'provincia', label: 'Provincia', ancho: 8 },
   { id: 'potencia', label: 'Potencia', ancho: 9 },
   { id: 'fechaFirma', label: 'Fecha firma', ancho: 7.5 },
+  { id: 'fechaActivacion', label: 'Fecha activación', ancho: 7.5 },
   { id: 'fechaCambio', label: 'Fecha cambio', ancho: 8.5 },
   { id: 'fechaRenovacion', label: 'Fecha renovación', ancho: 7.5 },
-  { id: 'fechaActivacion', label: 'Fecha activación', ancho: 7.5 },
   { id: 'fechaBaja', label: 'Fecha baja', ancho: 7.5 },
   { id: 'comision', label: 'Comisión comer.', ancho: 7 },
   { id: 'consumo', label: 'Consumo', ancho: 7 },
@@ -66,14 +65,18 @@ const COLUMNAS_OPCIONALES: { id: ColumnaOpcional; label: string; ancho: number }
 /** Columnas que siempre se ven y su ancho mínimo total (rem): deben cuadrar con la plantilla. */
 const COLUMNAS_FIJAS = 8;
 const ANCHO_BASE = 65;
-const COLUMNAS_KEY = 'vibra-altas-columnas';
+const COLUMNAS_KEY = 'vibra-altas-columnas-v2';
+/** Visibles hasta que el usuario elija las suyas; el cambio ya se ve bajo la comercializadora. */
+const COLUMNAS_POR_DEFECTO: ColumnaOpcional[] = ['fechaActivacion', 'fechaRenovacion'];
 
 function leerColumnas(): Set<ColumnaOpcional> {
   try {
-    const v = JSON.parse(localStorage.getItem(COLUMNAS_KEY) ?? '[]');
+    const guardadas = localStorage.getItem(COLUMNAS_KEY);
+    if (guardadas === null) return new Set(COLUMNAS_POR_DEFECTO);
+    const v = JSON.parse(guardadas);
     return new Set(Array.isArray(v) ? v.filter((x) => COLUMNAS_OPCIONALES.some((c) => c.id === x)) : []);
   } catch {
-    return new Set();
+    return new Set(COLUMNAS_POR_DEFECTO);
   }
 }
 
@@ -85,7 +88,7 @@ interface MenusFila { acciones: ActionsMenuItem[]; estados: ActionsMenuItem[]; c
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule, ReactiveFormsModule, NgTemplateOutlet,
-    PageHeader, FormDialog, ConfirmDialog, StatusBadge, Pagination, TableSkeleton, Icon, ActionsMenu, CellTail, RowLink,
+    PageHeader, FormDialog, ConfirmDialog, StatusBadge, Pagination, TableSkeleton, Icon, ActionsMenu, CellTail,
   ],
   templateUrl: './vibra-altas.html',
 })

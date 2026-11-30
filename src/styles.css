@@ -654,11 +654,10 @@
     .filterbar .filter-actions > .btn { flex: 1; }
   }
 
-  /* Tablas: región con scroll propio, cabecera y primera columna fijas */
+  /* Tablas: scroll horizontal propio y primera columna fija; en vertical se desplaza <main> */
   .vtable-region {
     overflow: auto;
     max-inline-size: 100%;
-    max-block-size: 70vh;
     container-type: inline-size;
     overscroll-behavior-inline: contain;
   }
@@ -680,6 +679,7 @@
     vertical-align: middle;
     overflow-wrap: anywhere;
   }
+  /* Cabecera fija solo si la región limita su alto (max-block-size en línea) */
   .vtable thead th {
     position: sticky;
     inset-block-start: 0;
@@ -701,11 +701,6 @@
     .vtable tbody > tr:hover > * {
       background-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-card));
     }
-  }
-  /* Fila que abre su ficha (directiva rowLink) */
-  .vtable tbody > tr.row-link:has([data-row-primary]) { cursor: pointer; }
-  .vtable tbody > tr.row-link:has([data-row-primary]:focus-visible) > * {
-    background-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-card));
   }
   .vtable .vtable-fix {
     position: sticky;
@@ -860,9 +855,6 @@
     }
     .vtable tbody > tr > .vtable-empty { padding: 3rem 0; }
     .vtable .cell-actions { justify-content: flex-start; }
-  }
-  @media (width < 40rem) {
-    .vtable-region { max-block-size: none; }
   }
 
   /* Menú «Más» (popover + focusgroup): bajo el disparador, alineado a su borde final */
