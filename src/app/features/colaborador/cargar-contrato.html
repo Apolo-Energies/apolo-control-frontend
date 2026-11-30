@@ -22,7 +22,7 @@
         [attr.aria-invalid]="nif.invalid && nif.touched"
         [attr.aria-describedby]="nif.invalid && nif.touched ? 'cc-nif-error' : null"
         class="uppercase" />
-      <p id="cc-nif-error" class="error-msg">Error: escribe un DNI, NIE o CIF (p. ej. 12345678Z).</p>
+      <p id="cc-nif-error" class="error-msg">Error: escribe un DNI (8 cifras y letra), NIE o CIF.</p>
     </div>
     <div class="campo vfield sm:col-span-3">
       <label for="cc-tel">Teléfono <span class="font-normal text-muted-foreground">(opcional)</span></label>
@@ -43,7 +43,7 @@
         [attr.aria-invalid]="iban.invalid && iban.touched"
         [attr.aria-describedby]="iban.invalid && iban.touched ? 'cc-iban-error' : null"
         class="uppercase tabular-nums" />
-      <p id="cc-iban-error" class="error-msg">Error: escribe un IBAN (p. ej. ES91 2100 0418 4502 0005 1332).</p>
+      <p id="cc-iban-error" class="error-msg">Error: escribe un IBAN (2 letras de país y hasta 32 cifras; en España, ES y 22 cifras).</p>
     </div>
   </fieldset>
 
