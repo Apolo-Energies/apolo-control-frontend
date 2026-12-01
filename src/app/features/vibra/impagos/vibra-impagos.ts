@@ -21,6 +21,7 @@ import {
   ESTADO_FACTURA_VIBRA_LABEL,
   ESTADO_VIBRA_IMPAGO_LABEL,
   ESTADO_VIBRA_IMPAGO_VALUES,
+  ESTADO_IMPAGO_PENDIENTES,
   EstadoVibraImpago,
   Page,
   RESULTADO_GESTION_IMPAGO_LABEL,
@@ -64,7 +65,9 @@ export class VibraImpagos {
   protected readonly page = signal(0);
   protected readonly size = signal(20);
   protected q = '';
-  protected estadoFilter = '';
+  protected readonly estadoPendientes = ESTADO_IMPAGO_PENDIENTES;
+  /** Por defecto, solo los no pagados. */
+  protected estadoFilter = ESTADO_IMPAGO_PENDIENTES;
 
   protected readonly estadoValues = ESTADO_VIBRA_IMPAGO_VALUES;
   protected readonly estadoLabel = ESTADO_VIBRA_IMPAGO_LABEL;
@@ -206,7 +209,7 @@ export class VibraImpagos {
   protected onPage(p: number): void { this.page.set(p); this.load(); }
   protected onPageSize(s: number): void { this.size.set(s); this.page.set(0); this.load(); }
   protected applyFilters(): void { this.page.set(0); this.load(); }
-  protected limpiar(): void { this.q = ''; this.estadoFilter = ''; this.applyFilters(); }
+  protected limpiar(): void { this.q = ''; this.estadoFilter = ESTADO_IMPAGO_PENDIENTES; this.applyFilters(); }
 
   /** Pagado con factura ligada pide confirmación: paga también la factura. */
   protected readonly pendientePago = signal<VibraImpago | null>(null);

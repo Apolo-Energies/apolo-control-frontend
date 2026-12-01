@@ -40,6 +40,7 @@
       <div class="filter">
         <label for="imp-estado">Estado</label>
         <select id="imp-estado" name="estado" [(ngModel)]="estadoFilter" (change)="applyFilters()">
+          <option [value]="estadoPendientes">Pendientes de cobro</option>
           <option value="">Todos</option>
           @for (e of estadoValues; track e) { <option [value]="e">{{ estadoLabel[e] }}</option> }
         </select>
