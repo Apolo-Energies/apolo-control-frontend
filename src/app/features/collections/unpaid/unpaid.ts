@@ -198,6 +198,7 @@ export class Unpaid implements OnDestroy {
   });
   protected pagoFraccionadoFilter: boolean | null          = null;
   protected soloVencidosFilter: boolean | null             = null;
+  protected asnefFilter: boolean | null                    = null;
 
   // ── Date range filter ─────────────────────────────────────────────────────
   protected readonly range         = signal<RangeId>('all');
@@ -434,6 +435,7 @@ export class Unpaid implements OnDestroy {
       delegacionId:    this.delegacionFilter    || undefined,
       pagoFraccionado: this.pagoFraccionadoFilter ?? undefined,
       soloVencidos:    this.soloVencidosFilter    ?? undefined,
+      asnef:           this.asnefFilter           ?? undefined,
       ...this.buildDateFilter(),
     };
     this.service.list(filter, { page: p, size: this.size(), sort: `${this.sortField()},${this.sortDir()}` }).subscribe({
@@ -453,6 +455,7 @@ export class Unpaid implements OnDestroy {
     this.empresaFilter = '';
     this.delegacionFilter = ''; this.delegacionQuery = '';
     this.pagoFraccionadoFilter = null; this.soloVencidosFilter = null;
+    this.asnefFilter = null;
     this.range.set('all');
     this.customStart.set('');
     this.customEnd.set('');
@@ -882,6 +885,32 @@ export class Unpaid implements OnDestroy {
         // Forzar re-render para resetear el select al valor original
         const page = this.result();
         if (page) this.result.set({ ...page, content: [...page.content] });
+      },
+    });
+  }
+
+  // ── Toggle ASNEF del cliente deudor (condición compartida) ────────────────
+  protected readonly togglingAsnefClienteId = signal<string | null>(null);
+
+  protected toggleAsnef(r: GestionImpago): void {
+    if (this.togglingAsnefClienteId()) return;
+    const nuevo = !r.clienteAsnef;
+    this.togglingAsnefClienteId.set(r.clienteId);
+    this.service.actualizarClienteAsnef(r.clienteId, nuevo).subscribe({
+      next: () => {
+        // Es condición del cliente: refleja el cambio en TODAS sus filas visibles.
+        const page = this.result();
+        if (page) {
+          const content = page.content.map(x =>
+            x.clienteId === r.clienteId ? { ...x, clienteAsnef: nuevo } : x);
+          this.result.set({ ...page, content });
+        }
+        this.togglingAsnefClienteId.set(null);
+        this.notify.success(nuevo ? 'Cliente marcado como ASNEF' : 'ASNEF retirado del cliente');
+      },
+      error: (err: HttpErrorResponse) => {
+        this.notify.error(extractMessage(err));
+        this.togglingAsnefClienteId.set(null);
       },
     });
   }

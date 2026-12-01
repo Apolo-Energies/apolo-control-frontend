@@ -51,6 +51,13 @@
       : 'border border-border text-muted-foreground hover:bg-accent/40'">
     Demanda ({{ totalDemanda() }})
   </button>
+  <button type="button" (click)="asnefFilter.set(!asnefFilter())"
+    class="h-8 px-3 rounded-lg text-xs font-medium transition-colors ml-auto"
+    [class]="asnefFilter()
+      ? 'bg-red-600 text-white'
+      : 'border border-border text-muted-foreground hover:bg-accent/40'">
+    Solo ASNEF ({{ totalAsnef() }})
+  </button>
 </div>
 
 <!-- Table -->
@@ -80,12 +87,24 @@
               [class.bg-accent/20]="expandedClienteId() === g.clienteId">
               <!-- Cliente -->
               <td class="px-4 py-3 max-w-[260px]">
-                <p class="font-medium text-foreground truncate" [title]="g.clienteNombre ?? g.clienteId">
-                  {{ g.clienteNombre ?? g.clienteId }}
+                <p class="font-medium text-foreground flex items-center gap-1.5 min-w-0" [title]="g.clienteNombre ?? g.clienteId">
+                  <span class="truncate">{{ g.clienteNombre ?? g.clienteId }}</span>
+                  @if (g.clienteAsnef) {
+                    <span class="shrink-0 rounded-full bg-red-100 text-red-700 dark:bg-red-700 dark:text-red-50 text-[10px] font-bold px-1.5 py-0.5 leading-none"
+                          title="Cliente en ASNEF (fichero de morosos)">ASNEF</span>
+                  }
                 </p>
                 @if (g.clienteNif) {
                   <p class="text-xs text-muted-foreground font-mono">{{ g.clienteNif }}</p>
                 }
+                <label class="mt-1 flex items-center gap-1 cursor-pointer text-[11px] text-muted-foreground select-none w-fit"
+                       title="ASNEF: fichero de morosos (condición del cliente, afecta a todos sus impagos)">
+                  <input type="checkbox" [checked]="g.clienteAsnef"
+                         (change)="toggleAsnef(g)"
+                         [disabled]="togglingAsnefClienteId() === g.clienteId"
+                         class="h-3.5 w-3.5 rounded border-border text-red-600 focus:ring-red-500 cursor-pointer disabled:opacity-60" />
+                  ASNEF
+                </label>
               </td>
               <!-- Nº facturas -->
               <td class="px-4 py-3 text-center">

@@ -128,6 +128,7 @@ export interface GestionImpagoCliente {
   hubspotId: string | null;
   nivelRiesgo: NivelRiesgoGestionCliente;
   activo: boolean;
+  asnef: boolean;
   notas: string | null;
   deudaTotal: number;
   createdAt: string;
@@ -162,6 +163,7 @@ export interface GestionImpago {
   clienteEmpresa: string | null;
   clienteEmail: string | null;
   clienteTelefono: string | null;
+  clienteAsnef: boolean | null;
   nombreCliente: string | null;
   numeroFactura: string | null;
   importe: number;
@@ -279,6 +281,7 @@ export interface GestionImpagoFilter {
   pagoFraccionado?: boolean;
   soloVencidos?: boolean;
   empresa?: Empresa;
+  asnef?: boolean;
 }
 
 export interface RegistrarPagoPayload {

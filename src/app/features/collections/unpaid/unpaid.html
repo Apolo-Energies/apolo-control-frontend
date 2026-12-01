@@ -113,6 +113,14 @@
     }
   </select>
 
+  <select [ngModel]="asnefFilter === null ? '' : (asnefFilter ? 'si' : 'no')"
+    (ngModelChange)="asnefFilter = $event === '' ? null : $event === 'si'"
+    class="h-9 px-2 rounded-lg border border-border text-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40">
+    <option value="">ASNEF: todos</option>
+    <option value="si">Solo ASNEF</option>
+    <option value="no">Sin ASNEF</option>
+  </select>
+
   <div class="relative">
     <input type="text"
       [value]="delegacionQuery"
@@ -252,6 +260,14 @@
                   <option value="baja">Baja</option>
                   <option value="cortado">Cortado</option>
                 </select>
+                <label class="mt-1.5 flex items-center gap-1 cursor-pointer text-[11px] text-muted-foreground select-none"
+                       title="ASNEF: fichero de morosos (condición del cliente, afecta a todos sus impagos)">
+                  <input type="checkbox" [checked]="!!r.clienteAsnef"
+                         (change)="toggleAsnef(r)"
+                         [disabled]="togglingAsnefClienteId() === r.clienteId"
+                         class="h-3.5 w-3.5 rounded border-border text-red-600 focus:ring-red-500 cursor-pointer disabled:opacity-60" />
+                  ASNEF
+                </label>
               </td>
               <td class="px-4 py-3 max-w-[200px]">
                 <p class="font-medium text-foreground flex items-center gap-1.5 min-w-0" [title]="r.clienteNombre ?? r.clienteId">
@@ -261,6 +277,10 @@
                     </span>
                   }
                   <span class="truncate">{{ r.clienteNombre ?? r.clienteId }}</span>
+                  @if (r.clienteAsnef) {
+                    <span class="shrink-0 rounded-full bg-red-100 text-red-700 dark:bg-red-700 dark:text-red-50 text-[10px] font-bold px-1.5 py-0.5 leading-none"
+                          title="Cliente en ASNEF (fichero de morosos)">ASNEF</span>
+                  }
                 </p>
                 @if (r.clienteNif) {
                   <p class="text-xs text-muted-foreground font-mono">{{ r.clienteNif }}</p>

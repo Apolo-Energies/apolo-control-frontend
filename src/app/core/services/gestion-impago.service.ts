@@ -8,6 +8,7 @@ import {
   GestionEstadisticas,
   GestionImpago,
   GestionImpagoActualizarEstadoPayload,
+  GestionImpagoCliente,
   GestionImpagoFilter,
   GestionImpagoPayload,
   GestionImpagoRegistrarContactoPayload,
@@ -159,6 +160,12 @@ export class GestionImpagoService {
 
   actualizarClienteActivo(id: string, valor: 'activo' | 'baja' | 'cortado'): Observable<GestionImpago> {
     return this.http.patch<GestionImpago>(`${this.baseUrl}/${id}/cliente-activo`, null, { params: { valor } });
+  }
+
+  /** Marca/desmarca ASNEF del cliente deudor (condición compartida entre todos sus impagos). */
+  actualizarClienteAsnef(clienteId: string, valor: boolean): Observable<GestionImpagoCliente> {
+    return this.http.patch<GestionImpagoCliente>(
+      `${this.baseUrl}/clientes/${clienteId}/asnef`, null, { params: { valor } });
   }
 
   marcarNoPago(id: string): Observable<GestionImpago> {

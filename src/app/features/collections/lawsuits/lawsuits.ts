@@ -34,6 +34,7 @@ interface ClienteDemandaGroup {
   clienteId: string;
   clienteNombre: string | null;
   clienteNif: string | null;
+  clienteAsnef: boolean;
   facturas: GestionImpago[];
   deudaTotal: number;
   estados: EstadoGestionImpago[];
@@ -66,17 +67,24 @@ export class Lawsuits implements OnDestroy {
   // ── Search & filter ───────────────────────────────────────────────────────
   protected readonly q            = signal('');
   protected readonly estadoFilter = signal<string>('all');
+  protected readonly asnefFilter  = signal(false);
 
   protected readonly filtered = computed(() => {
     const q  = this.q().toLowerCase().trim();
     const ef = this.estadoFilter();
+    const soloAsnef = this.asnefFilter();
     return this.rows().filter(r => {
       if (ef !== 'all' && r.estado !== ef) return false;
+      if (soloAsnef && !r.clienteAsnef) return false;
       if (!q) return true;
       return (r.clienteNombre ?? '').toLowerCase().includes(q) ||
              (r.numeroFactura ?? '').toLowerCase().includes(q);
     });
   });
+
+  protected readonly totalAsnef = computed(() =>
+    new Set(this.rows().filter(r => r.clienteAsnef).map(r => r.clienteId)).size,
+  );
 
   // Agrupa los expedientes (una fila por factura) por cliente: cada cliente con sus facturas
   // pendientes y la deuda total. El detalle de facturas se ve al expandir ("el ojo").
@@ -89,6 +97,7 @@ export class Lawsuits implements OnDestroy {
           clienteId: r.clienteId,
           clienteNombre: r.clienteNombre,
           clienteNif: r.clienteNif,
+          clienteAsnef: !!r.clienteAsnef,
           facturas: [],
           deudaTotal: 0,
           estados: [],
@@ -278,6 +287,28 @@ export class Lawsuits implements OnDestroy {
         this.updatingId.set(null);
         this.globalLoading.stop();
         this.notify.error(extractMessage(err));
+      },
+    });
+  }
+
+  // ── Toggle ASNEF del cliente deudor (condición compartida) ────────────────
+  protected readonly togglingAsnefClienteId = signal<string | null>(null);
+
+  protected toggleAsnef(g: ClienteDemandaGroup): void {
+    if (this.togglingAsnefClienteId()) return;
+    const nuevo = !g.clienteAsnef;
+    this.togglingAsnefClienteId.set(g.clienteId);
+    this.service.actualizarClienteAsnef(g.clienteId, nuevo).subscribe({
+      next: () => {
+        // Condición del cliente: refleja en todas sus facturas (los grupos se recomputan).
+        this.rows.update(list => list.map(item =>
+          item.clienteId === g.clienteId ? { ...item, clienteAsnef: nuevo } : item));
+        this.togglingAsnefClienteId.set(null);
+        this.notify.success(nuevo ? 'Cliente marcado como ASNEF' : 'ASNEF retirado del cliente');
+      },
+      error: (err: HttpErrorResponse) => {
+        this.notify.error(extractMessage(err));
+        this.togglingAsnefClienteId.set(null);
       },
     });
   }
