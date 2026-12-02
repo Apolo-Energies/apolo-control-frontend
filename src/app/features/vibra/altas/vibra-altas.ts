@@ -65,9 +65,9 @@ const COLUMNAS_OPCIONALES: { id: ColumnaOpcional; label: string; ancho: number }
 /** Columnas que siempre se ven y su ancho mínimo total (rem): deben cuadrar con la plantilla. */
 const COLUMNAS_FIJAS = 8;
 const ANCHO_BASE = 65;
-const COLUMNAS_KEY = 'vibra-altas-columnas-v2';
-/** Visibles hasta que el usuario elija las suyas; el cambio ya se ve bajo la comercializadora. */
-const COLUMNAS_POR_DEFECTO: ColumnaOpcional[] = ['fechaActivacion', 'fechaRenovacion'];
+const COLUMNAS_KEY = 'vibra-altas-columnas-v3';
+/** Visibles hasta que el usuario elija las suyas. */
+const COLUMNAS_POR_DEFECTO: ColumnaOpcional[] = ['fechaActivacion', 'fechaCambio', 'fechaRenovacion'];
 
 function leerColumnas(): Set<ColumnaOpcional> {
   try {

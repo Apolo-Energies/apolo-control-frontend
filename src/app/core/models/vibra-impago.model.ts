@@ -14,6 +14,9 @@ export const ESTADO_VIBRA_IMPAGO_LABEL: Record<EstadoVibraImpago, string> = {
   PAGADO: 'Pagado',
 };
 
+/** Filtro que el backend entiende como «todo lo no pagado». */
+export const ESTADO_IMPAGO_PENDIENTES = 'PENDIENTES';
+
 export const ESTADO_VIBRA_IMPAGO_VALUES = Object.keys(ESTADO_VIBRA_IMPAGO_LABEL) as EstadoVibraImpago[];
 
 export type ResultadoGestionImpagoVibra = 'REGIRO' | 'TRANSFERENCIA' | 'TARJETA' | 'PROMESA' | 'ILOCALIZABLE' | 'OTRO';
