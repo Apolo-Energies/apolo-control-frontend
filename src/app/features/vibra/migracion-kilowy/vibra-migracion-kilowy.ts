@@ -16,7 +16,7 @@ import { VibraAltaService } from '../../../core/services/vibra-alta.service';
 import { VibraFacturaService } from '../../../core/services/vibra-factura.service';
 import { EstadoMigracionKilowy, TrabajoMigracionKilowy } from '../../../core/models';
 
-type Paso = 'altas' | 'fichas' | 'clientes' | 'facturas' | 'pdfs' | 'remesas' | 'empresa';
+type Paso = 'altas' | 'fichas' | 'clientes' | 'facturas' | 'pdfs' | 'compras' | 'remesas' | 'empresa';
 
 const AJUSTE_LABEL: Record<string, string> = {
   'vibra.empresa.razon_social': 'Razón social',
@@ -55,7 +55,7 @@ export class VibraMigracionKilowy {
 
   protected readonly enSegundoPlano = computed(() => {
     const e = this.estado();
-    return !!e && (e.clientesCalle.enCurso || e.pdfs.enCurso);
+    return !!e && (e.clientesCalle.enCurso || e.pdfs.enCurso || e.compras.enCurso);
   });
   protected readonly empresaVacios = computed(() => this.estado()?.empresaVacios.map((c) => this.ajuste(c)).join(', ') ?? '');
   protected readonly bloqueado = computed(() => !!this.ocupado() || this.enSegundoPlano() || !this.estado()?.kilowyConfigurado);
@@ -104,7 +104,7 @@ export class VibraMigracionKilowy {
       next: (e) => {
         this.estado.set(e);
         this.error.set(null);
-        if (e.clientesCalle.enCurso || e.pdfs.enCurso) this.sondear();
+        if (this.enSegundoPlano()) this.sondear();
       },
       error: (err: HttpErrorResponse) => {
         this.error.set(mensajeError(err, 'No se pudo cargar el estado de la migración'));
@@ -133,6 +133,10 @@ export class VibraMigracionKilowy {
 
   protected descargarPdfs(): void {
     this.ejecutar('pdfs', this.service.pdfs(), () => 'Lanzado en segundo plano');
+  }
+
+  protected descargarCompras(): void {
+    this.ejecutar('compras', this.service.compras(), () => 'Lanzado en segundo plano');
   }
 
   protected avanzarRemesas(): void {

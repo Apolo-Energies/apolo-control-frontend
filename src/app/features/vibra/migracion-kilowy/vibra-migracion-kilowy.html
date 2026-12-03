@@ -93,10 +93,28 @@
       <ng-container *ngTemplateOutlet="trabajo; context: { $implicit: e.pdfs, id: 'prog-pdfs', paso: 'pdfs' }" />
     </li>
 
+    <li class="rounded-xl border border-border bg-card p-4 sm:p-5" aria-labelledby="paso-compras">
+      <div class="flex flex-col sm:flex-row sm:items-start gap-3">
+        <div class="flex-1 min-w-0">
+          <h2 class="font-semibold" id="paso-compras">6. Facturas de compra</h2>
+          <p class="mt-1 text-sm text-muted-foreground max-w-[70ch]">
+            Descarga la factura de compra (Endesa, Repsol…) que Kilowy enseña en cada factura importada. Es largo; si se corta,
+            se relanza y sigue por donde iba. Las que no tienen compra en Kilowy se vuelven a mirar al relanzar.
+            {{ e.facturasConCompra }} de {{ e.facturasKilowy }} con compra.
+          </p>
+        </div>
+        <button type="button" (click)="descargarCompras()" [disabled]="bloqueado()"
+          class="btn btn-secondary w-full sm:w-auto">
+          <ui-icon name="file-text" [size]="16" /> Descargar compras
+        </button>
+      </div>
+      <ng-container *ngTemplateOutlet="trabajo; context: { $implicit: e.compras, id: 'prog-compras', paso: 'compras' }" />
+    </li>
+
     <li class="rounded-xl border border-border bg-card p-4 sm:p-5" aria-labelledby="paso-remesas">
       <div class="flex flex-col sm:flex-row sm:items-start gap-3">
         <div class="flex-1 min-w-0">
-          <h2 class="font-semibold" id="paso-remesas">6. Numeración de remesas</h2>
+          <h2 class="font-semibold" id="paso-remesas">7. Numeración de remesas</h2>
           <p class="mt-1 text-sm text-muted-foreground max-w-[70ch]">
             Sigue la numeración de Kilowy: la siguiente remesa de Control será la de después de la última de Kilowy.
             Nunca la baja. Última dada en Control: {{ e.ultimaRemesa }}.
@@ -114,7 +132,7 @@
     <li class="rounded-xl border border-border bg-card p-4 sm:p-5" aria-labelledby="paso-empresa">
       <div class="flex flex-col sm:flex-row sm:items-start gap-3">
         <div class="flex-1 min-w-0">
-          <h2 class="font-semibold" id="paso-empresa">7. Datos de empresa</h2>
+          <h2 class="font-semibold" id="paso-empresa">8. Datos de empresa</h2>
           <p class="mt-1 text-sm text-muted-foreground max-w-[70ch]">
             Rellena solo los datos vacíos con los de Kilowy (lo que ya tiene valor no se toca).
             @if (empresaVacios(); as v) { Vacíos: {{ v }}. } @else { Ninguno vacío. }
@@ -134,7 +152,7 @@
     </li>
 
     <li class="rounded-xl border border-warning/40 bg-warning-soft text-warning-fg p-4 sm:p-5 max-w-5xl" aria-labelledby="paso-fin">
-      <h2 class="font-semibold" id="paso-fin">8. Al terminar: apagar Kilowy</h2>
+      <h2 class="font-semibold" id="paso-fin">9. Al terminar: apagar Kilowy</h2>
       <p class="mt-1 text-sm">
         Desactiva <strong>kilowy.sync.habilitado</strong> en <a routerLink="/settings" class="underline">Configuración</a>
         para que la sincronización diaria deje de traer altas.

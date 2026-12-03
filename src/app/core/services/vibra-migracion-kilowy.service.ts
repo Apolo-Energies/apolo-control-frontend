@@ -25,6 +25,10 @@ export class VibraMigracionKilowyService {
     return this.http.post<TrabajoMigracionKilowy>(`${this.baseUrl}/pdfs`, {});
   }
 
+  compras(): Observable<TrabajoMigracionKilowy> {
+    return this.http.post<TrabajoMigracionKilowy>(`${this.baseUrl}/compras`, {});
+  }
+
   remesas(): Observable<RemesasMigracionKilowy> {
     return this.http.post<RemesasMigracionKilowy>(`${this.baseUrl}/remesas`, {});
   }
