@@ -188,10 +188,10 @@ export class Unpaid implements OnDestroy {
   protected pagadoFilter:        'pagado' | 'no_pagado' | '' = '';
   protected empresaFilter:       Empresa | '' = '';
   protected delegacionFilter                               = '';
-  protected delegacionQuery                                = '';
+  protected readonly delegacionQuery                       = signal('');
   protected readonly delegacionDropdownOpen                = signal(false);
   protected readonly filteredDelegaciones = computed(() => {
-    const q = this.delegacionQuery.trim().toLowerCase();
+    const q = this.delegacionQuery().trim().toLowerCase();
     const all = this.masterData.delegacionesActivas();
     if (!q) return all;
     return all.filter(d => d.nombre.toLowerCase().includes(q));
@@ -385,7 +385,7 @@ export class Unpaid implements OnDestroy {
       this.delegacionFilter    = s.delegacionFilter ?? '';
       if (this.delegacionFilter) {
         const d = this.masterData.delegaciones().find(x => x.id === this.delegacionFilter);
-        this.delegacionQuery = d?.nombre ?? '';
+        this.delegacionQuery.set(d?.nombre ?? '');
       }
       this.size.set(s.size);
       this.sortField.set(s.sortField);
@@ -453,7 +453,7 @@ export class Unpaid implements OnDestroy {
   protected clearFilters(): void {
     this.q = ''; this.estadoFilter = ''; this.clienteActivoFilter = ''; this.pagadoFilter = '';
     this.empresaFilter = '';
-    this.delegacionFilter = ''; this.delegacionQuery = '';
+    this.delegacionFilter = ''; this.delegacionQuery.set('');
     this.pagoFraccionadoFilter = null; this.soloVencidosFilter = null;
     this.asnefFilter = null;
     this.range.set('all');
@@ -463,7 +463,7 @@ export class Unpaid implements OnDestroy {
   }
 
   protected onDelegacionQueryInput(value: string): void {
-    this.delegacionQuery = value;
+    this.delegacionQuery.set(value);
     this.delegacionDropdownOpen.set(true);
     if (!value.trim() && this.delegacionFilter) {
       this.delegacionFilter = '';
@@ -474,10 +474,10 @@ export class Unpaid implements OnDestroy {
   protected selectDelegacion(d: { id: string; nombre: string } | null): void {
     if (d) {
       this.delegacionFilter = d.id;
-      this.delegacionQuery = d.nombre;
+      this.delegacionQuery.set(d.nombre);
     } else {
       this.delegacionFilter = '';
-      this.delegacionQuery = '';
+      this.delegacionQuery.set('');
     }
     this.delegacionDropdownOpen.set(false);
     this.reload(0);
