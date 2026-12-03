@@ -35,6 +35,7 @@ interface ClienteDemandaGroup {
   clienteNombre: string | null;
   clienteNif: string | null;
   clienteAsnef: boolean;
+  clienteAsnefFecha: string | null;
   facturas: GestionImpago[];
   deudaTotal: number;
   estados: EstadoGestionImpago[];
@@ -98,6 +99,7 @@ export class Lawsuits implements OnDestroy {
           clienteNombre: r.clienteNombre,
           clienteNif: r.clienteNif,
           clienteAsnef: !!r.clienteAsnef,
+          clienteAsnefFecha: r.clienteAsnefFecha,
           facturas: [],
           deudaTotal: 0,
           estados: [],
@@ -291,24 +293,64 @@ export class Lawsuits implements OnDestroy {
     });
   }
 
-  // ── Toggle ASNEF del cliente deudor (condición compartida) ────────────────
+  // ── ASNEF del cliente deudor (condición compartida, con fecha) ─────────────
   protected readonly togglingAsnefClienteId = signal<string | null>(null);
+  protected readonly asnefModalGroup = signal<ClienteDemandaGroup | null>(null);
+  protected readonly asnefRemoveGroup = signal<ClienteDemandaGroup | null>(null);
+  protected asnefModalFecha = '';
+  protected readonly hoyIso = new Date().toISOString().slice(0, 10);
 
-  protected toggleAsnef(g: ClienteDemandaGroup): void {
+  /** Al (des)marcar: marcar abre el modal de fecha; desmarcar pide confirmación. */
+  protected onAsnefChange(g: ClienteDemandaGroup, checked: boolean): void {
     if (this.togglingAsnefClienteId()) return;
-    const nuevo = !g.clienteAsnef;
+    if (checked) {
+      this.asnefModalFecha = g.clienteAsnefFecha ?? this.hoyIso;
+      this.asnefModalGroup.set(g);
+    } else {
+      this.asnefRemoveGroup.set(g);
+    }
+  }
+
+  protected confirmRemoveAsnef(): void {
+    const g = this.asnefRemoveGroup();
+    if (!g) return;
+    this.asnefRemoveGroup.set(null);
+    this.applyAsnef(g, false);
+  }
+
+  protected cancelRemoveAsnef(): void {
+    this.asnefRemoveGroup.set(null);
+    this.rows.update(list => [...list]); // revierte el checkbox visual
+  }
+
+  protected confirmAsnef(): void {
+    const g = this.asnefModalGroup();
+    if (!g) return;
+    const fecha = this.asnefModalFecha || this.hoyIso;
+    this.asnefModalGroup.set(null);
+    this.applyAsnef(g, true, fecha);
+  }
+
+  protected cancelAsnef(): void {
+    this.asnefModalGroup.set(null);
+    this.rows.update(list => [...list]); // recomputa grupos → revierte el checkbox visual
+  }
+
+  private applyAsnef(g: ClienteDemandaGroup, valor: boolean, fecha?: string): void {
     this.togglingAsnefClienteId.set(g.clienteId);
-    this.service.actualizarClienteAsnef(g.clienteId, nuevo).subscribe({
+    this.service.actualizarClienteAsnef(g.clienteId, valor, fecha).subscribe({
       next: () => {
-        // Condición del cliente: refleja en todas sus facturas (los grupos se recomputan).
         this.rows.update(list => list.map(item =>
-          item.clienteId === g.clienteId ? { ...item, clienteAsnef: nuevo } : item));
+          item.clienteId === g.clienteId
+            ? { ...item, clienteAsnef: valor, clienteAsnefFecha: valor ? (fecha ?? this.hoyIso) : null }
+            : item));
         this.togglingAsnefClienteId.set(null);
-        this.notify.success(nuevo ? 'Cliente marcado como ASNEF' : 'ASNEF retirado del cliente');
+        this.notify.success(valor ? 'Cliente marcado como ASNEF' : 'ASNEF retirado del cliente');
       },
       error: (err: HttpErrorResponse) => {
         this.notify.error(extractMessage(err));
         this.togglingAsnefClienteId.set(null);
+        this.rows.update(list => [...list]);
       },
     });
   }

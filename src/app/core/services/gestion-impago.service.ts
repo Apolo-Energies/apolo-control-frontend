@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
+  AsnefLogEntry,
   CalendarioEvento,
   GestionEstadisticas,
   GestionImpago,
@@ -162,10 +163,20 @@ export class GestionImpagoService {
     return this.http.patch<GestionImpago>(`${this.baseUrl}/${id}/cliente-activo`, null, { params: { valor } });
   }
 
-  /** Marca/desmarca ASNEF del cliente deudor (condición compartida entre todos sus impagos). */
-  actualizarClienteAsnef(clienteId: string, valor: boolean): Observable<GestionImpagoCliente> {
+  /**
+   * Marca/desmarca ASNEF del cliente deudor (condición compartida entre todos sus impagos).
+   * Al marcar, `fecha` (YYYY-MM-DD) indica cuándo se registró el ASNEF; por defecto hoy en el backend.
+   */
+  actualizarClienteAsnef(clienteId: string, valor: boolean, fecha?: string): Observable<GestionImpagoCliente> {
+    const params: Record<string, string> = { valor: String(valor) };
+    if (valor && fecha) params['fecha'] = fecha;
     return this.http.patch<GestionImpagoCliente>(
-      `${this.baseUrl}/clientes/${clienteId}/asnef`, null, { params: { valor } });
+      `${this.baseUrl}/clientes/${clienteId}/asnef`, null, { params });
+  }
+
+  /** Historial de ASNEF del cliente (quién lo marcó/retiró y cuándo). */
+  getAsnefHistorial(clienteId: string): Observable<AsnefLogEntry[]> {
+    return this.http.get<AsnefLogEntry[]>(`${this.baseUrl}/clientes/${clienteId}/asnef-historial`);
   }
 
   marcarNoPago(id: string): Observable<GestionImpago> {

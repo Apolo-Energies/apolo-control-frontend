@@ -129,6 +129,8 @@ export interface GestionImpagoCliente {
   nivelRiesgo: NivelRiesgoGestionCliente;
   activo: boolean;
   asnef: boolean;
+  asnefFecha: string | null;
+  asnefUsuario: string | null;
   notas: string | null;
   deudaTotal: number;
   createdAt: string;
@@ -152,6 +154,15 @@ export interface GestionImpagoClienteFilter {
   q?: string;
 }
 
+/** Entrada del historial de ASNEF de un cliente (quién lo marcó/retiró y cuándo). */
+export interface AsnefLogEntry {
+  id: string;
+  accion: 'marcado' | 'retirado';
+  asnefFecha: string | null;
+  usuario: string | null;
+  createdAt: string;
+}
+
 // ── Impago ────────────────────────────────────────────────────────────────────
 
 export interface GestionImpago {
@@ -164,6 +175,8 @@ export interface GestionImpago {
   clienteEmail: string | null;
   clienteTelefono: string | null;
   clienteAsnef: boolean | null;
+  clienteAsnefFecha: string | null;
+  clienteAsnefUsuario: string | null;
   nombreCliente: string | null;
   numeroFactura: string | null;
   importe: number;

@@ -16,6 +16,7 @@ import { NotificationService }          from '../../../core/services/notificatio
 import { GlobalLoadingService }         from '../../../core/services/global-loading.service';
 import { MasterDataService }            from '../../../core/services/master-data.service';
 import {
+  AsnefLogEntry,
   GestionImpago, GestionAccionCobranza, GestionImpagoPayload, HistorialEstadoImpago,
   EstadoGestionImpago, ESTADO_GESTION_IMPAGO_VALUES, ESTADO_GESTION_IMPAGO_LABEL,
   TipoAccionCobranza, ResultadoAccionCobranza,
@@ -71,6 +72,7 @@ export class UnpaidDetail implements OnInit {
   protected readonly impago       = signal<GestionImpago | null>(null);
   protected readonly acciones     = signal<GestionAccionCobranza[]>([]);
   protected readonly historial    = signal<HistorialEstadoImpago[]>([]);
+  protected readonly asnefHistorial = signal<AsnefLogEntry[]>([]);
   protected readonly error        = signal<string | null>(null);
 
   // ── Bitácora de notas ─────────────────────────────────────────────────────
@@ -150,6 +152,12 @@ export class UnpaidDetail implements OnInit {
           next: (hist) => this.historial.set(hist),
           error: () => {},
         });
+        if (imp.clienteId) {
+          this.service.getAsnefHistorial(imp.clienteId).subscribe({
+            next: (log) => this.asnefHistorial.set(log),
+            error: () => {},
+          });
+        }
       },
       error: (err: HttpErrorResponse) => {
         this.error.set(extractMessage(err));

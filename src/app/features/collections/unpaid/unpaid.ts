@@ -889,30 +889,78 @@ export class Unpaid implements OnDestroy {
     });
   }
 
-  // ── Toggle ASNEF del cliente deudor (condición compartida) ────────────────
+  // ── ASNEF del cliente deudor (condición compartida, con fecha) ─────────────
   protected readonly togglingAsnefClienteId = signal<string | null>(null);
+  // Fila pendiente de confirmar el ASNEF en el mini-modal (null = modal cerrado).
+  protected readonly asnefModalRow = signal<GestionImpago | null>(null);
+  // Fila pendiente de confirmar la RETIRADA del ASNEF.
+  protected readonly asnefRemoveRow = signal<GestionImpago | null>(null);
+  protected asnefModalFecha = '';
+  protected readonly hoyIso = new Date().toISOString().slice(0, 10);
 
-  protected toggleAsnef(r: GestionImpago): void {
+  /** Al (des)marcar el checkbox: marcar abre el modal de fecha; desmarcar pide confirmación. */
+  protected onAsnefChange(r: GestionImpago, checked: boolean): void {
     if (this.togglingAsnefClienteId()) return;
-    const nuevo = !r.clienteAsnef;
+    if (checked) {
+      this.asnefModalFecha = r.clienteAsnefFecha ?? this.hoyIso;
+      this.asnefModalRow.set(r);
+    } else {
+      this.asnefRemoveRow.set(r);
+    }
+  }
+
+  protected confirmRemoveAsnef(): void {
+    const r = this.asnefRemoveRow();
+    if (!r) return;
+    this.asnefRemoveRow.set(null);
+    this.applyAsnef(r, false);
+  }
+
+  protected cancelRemoveAsnef(): void {
+    this.asnefRemoveRow.set(null);
+    this.repintarFilas(); // revierte el checkbox visual (sigue en ASNEF)
+  }
+
+  protected confirmAsnef(): void {
+    const r = this.asnefModalRow();
+    if (!r) return;
+    const fecha = this.asnefModalFecha || this.hoyIso;
+    this.asnefModalRow.set(null);
+    this.applyAsnef(r, true, fecha);
+  }
+
+  protected cancelAsnef(): void {
+    this.asnefModalRow.set(null);
+    this.repintarFilas(); // revierte el checkbox visual (no se llegó a persistir)
+  }
+
+  private applyAsnef(r: GestionImpago, valor: boolean, fecha?: string): void {
     this.togglingAsnefClienteId.set(r.clienteId);
-    this.service.actualizarClienteAsnef(r.clienteId, nuevo).subscribe({
+    this.service.actualizarClienteAsnef(r.clienteId, valor, fecha).subscribe({
       next: () => {
-        // Es condición del cliente: refleja el cambio en TODAS sus filas visibles.
+        // Condición del cliente: refleja el cambio en TODAS sus filas visibles.
         const page = this.result();
         if (page) {
           const content = page.content.map(x =>
-            x.clienteId === r.clienteId ? { ...x, clienteAsnef: nuevo } : x);
+            x.clienteId === r.clienteId
+              ? { ...x, clienteAsnef: valor, clienteAsnefFecha: valor ? (fecha ?? this.hoyIso) : null }
+              : x);
           this.result.set({ ...page, content });
         }
         this.togglingAsnefClienteId.set(null);
-        this.notify.success(nuevo ? 'Cliente marcado como ASNEF' : 'ASNEF retirado del cliente');
+        this.notify.success(valor ? 'Cliente marcado como ASNEF' : 'ASNEF retirado del cliente');
       },
       error: (err: HttpErrorResponse) => {
         this.notify.error(extractMessage(err));
         this.togglingAsnefClienteId.set(null);
+        this.repintarFilas();
       },
     });
+  }
+
+  private repintarFilas(): void {
+    const page = this.result();
+    if (page) this.result.set({ ...page, content: [...page.content] });
   }
 
   protected clienteActivoSelectClass(valor: string): string {

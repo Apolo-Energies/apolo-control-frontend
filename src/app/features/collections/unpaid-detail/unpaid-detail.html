@@ -95,6 +95,20 @@
           }
         </div>
         <div>
+          <p class="text-xs text-muted-foreground">ASNEF</p>
+          @if (imp.clienteAsnef) {
+            <p class="font-medium flex items-center gap-1.5 flex-wrap">
+              <span class="rounded-full bg-red-100 text-red-700 dark:bg-red-700 dark:text-red-50 text-[10px] font-bold px-1.5 py-0.5 leading-none">ASNEF</span>
+              @if (imp.clienteAsnefFecha) { <span>desde {{ fmt(imp.clienteAsnefFecha) }}</span> }
+            </p>
+            @if (imp.clienteAsnefUsuario) {
+              <p class="text-xs text-muted-foreground">Marcado por {{ imp.clienteAsnefUsuario }}</p>
+            }
+          } @else {
+            <p class="font-medium text-muted-foreground">No</p>
+          }
+        </div>
+        <div>
           <p class="text-xs text-muted-foreground">Factura</p>
           <div class="flex items-center gap-1.5">
             <p class="font-mono">{{ imp.numeroFactura ?? '—' }}</p>
@@ -839,6 +853,44 @@
     </div>
   }
 </div>
+
+<!-- Historial ASNEF -->
+@if (asnefHistorial().length > 0) {
+  <div class="mt-6 bg-card border border-border rounded-xl p-5">
+    <h3 class="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
+      <ui-icon name="clock" [size]="14" />
+      Historial ASNEF
+    </h3>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-border text-left text-xs text-muted-foreground">
+            <th class="pb-2 pr-4 font-medium">Fecha del cambio</th>
+            <th class="pb-2 pr-4 font-medium">Acción</th>
+            <th class="pb-2 pr-4 font-medium">Fecha ASNEF</th>
+            <th class="pb-2 font-medium">Usuario</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border/40">
+          @for (l of asnefHistorial(); track l.id) {
+            <tr class="py-2">
+              <td class="py-2 pr-4 text-muted-foreground whitespace-nowrap">{{ fmtDateTime(l.createdAt) }}</td>
+              <td class="py-2 pr-4">
+                @if (l.accion === 'marcado') {
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-red-100 text-red-700 dark:bg-red-700 dark:text-red-50">Marcado</span>
+                } @else {
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600 dark:bg-slate-600 dark:text-slate-100">Retirado</span>
+                }
+              </td>
+              <td class="py-2 pr-4 text-muted-foreground whitespace-nowrap">{{ l.asnefFecha ? fmt(l.asnefFecha) : '—' }}</td>
+              <td class="py-2">{{ l.usuario ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
 
 }
 
