@@ -18,11 +18,13 @@ export interface EstadoMigracionKilowy {
   clientesConCalle: number;
   facturasKilowy: number;
   facturasConPdf: number;
+  facturasConCompra: number;
   ultimaRemesa: number;
   /** Claves de app_setting de empresa aún vacías. */
   empresaVacios: string[];
   clientesCalle: TrabajoMigracionKilowy;
   pdfs: TrabajoMigracionKilowy;
+  compras: TrabajoMigracionKilowy;
 }
 
 export interface RemesasMigracionKilowy {

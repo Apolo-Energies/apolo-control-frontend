@@ -365,6 +365,30 @@
     </section>
   }
 
+  <!-- PDF de la factura y de la compra -->
+  @if (fuentePdf() || fuenteCompra()) {
+    <div class="@container mb-4">
+      <div [class]="fuentePdf() && fuenteCompra() ? 'grid gap-4 @[66rem]:grid-cols-2' : 'grid gap-4'">
+        @if (fuentePdf(); as fuente) {
+          @defer (on viewport) {
+            <app-vibra-pdf-visor [cargar]="fuente" [titulo]="tituloPdf()" [subtitulo]="subtituloPdf()" [nombreFichero]="nombrePdf()"
+              [etiquetaIframe]="'PDF de ' + tituloPdf()" />
+          } @placeholder {
+            <div class="h-24" aria-hidden="true"></div>
+          }
+        }
+        @if (fuenteCompra(); as fuente) {
+          @defer (on viewport) {
+            <app-vibra-pdf-visor [cargar]="fuente" [titulo]="tituloCompra()" [subtitulo]="subtituloCompra()"
+              [nombreFichero]="f.compraPdfNombre ?? 'compra.pdf'" [etiquetaIframe]="'PDF de la ' + tituloCompra()" />
+          } @placeholder {
+            <div class="h-24" aria-hidden="true"></div>
+          }
+        }
+      </div>
+    </div>
+  }
+
   <app-form-dialog
     [open]="lineaEdit() !== null"
     [title]="lineaEdit()?.id ? 'Editar concepto' : 'Añadir concepto'"

@@ -36,13 +36,13 @@ Control replica el funcionamiento de Kilowy (copiando su comportamiento real, no
 ## Brand Commitments
 
 - Nombre comercial «Vibra Energies»; razón social «Vibra Energia, SL». Registro IDAE en cabeceras de contratos y facturas.
-- No hay logotipo ni colores de marca de Vibra en el repositorio; no se deben inventar como si fueran oficiales.
+- El logotipo oficial de Vibra solo está en las facturas PDF (backend `src/main/resources/vibra/logo-vibra.png`, verde `#25e879`). No hay guía de marca: no se deben inventar colores como si fueran oficiales.
 
 ## Evidence on Hand
 
 - Pantallas actuales de Vibra en `src/app/features/vibra/**` y portal en `src/app/features/colaborador/**` (el usuario las considera desordenadas, feas, difíciles de usar e inconsistentes).
 - Referencia funcional: Kilowy (páginas guardadas fuera del repo durante el análisis).
-- Ausente: logotipo de Vibra, guía de marca, capturas de referencia aprobadas.
+- Ausente: guía de marca de Vibra y capturas de referencia aprobadas.
 
 ## Product Principles
 

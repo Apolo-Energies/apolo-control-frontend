@@ -21,6 +21,7 @@ import {
   ZonaLineaFacturaVibra,
 } from '../../../core/models';
 import { abrirBlob, estadoFacturaTone } from '../facturas/vibra-factura-ui';
+import { VibraPdfVisor } from './vibra-pdf-visor';
 
 interface Confirmacion {
   titulo: string;
@@ -50,7 +51,7 @@ const SIGUIENTES: Partial<Record<EstadoFacturaVibra, { estado: EstadoFacturaVibr
 @Component({
   selector: 'app-vibra-factura-detalle',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, PageHeader, FormDialog, ConfirmDialog, StatusBadge, ActionsMenu, Icon],
+  imports: [FormsModule, RouterLink, PageHeader, FormDialog, ConfirmDialog, StatusBadge, ActionsMenu, Icon, VibraPdfVisor],
   templateUrl: './vibra-factura-detalle.html',
 })
 export class VibraFacturaDetalle {
@@ -118,6 +119,36 @@ export class VibraFacturaDetalle {
   });
   /** PDF disponible: las de Kilowy solo si se trajo su PDF. */
   protected readonly conPdf = computed(() => { const f = this.factura(); return !!f && (!f.deKilowy || f.pdfKilowy); });
+  /** Nuestro PDF (id de la factura cargada): se recarga con cada cambio de la factura. */
+  protected readonly fuentePdf = computed(() => {
+    const f = this.factura();
+    if (!f || !this.conPdf()) return null;
+    const id = f.id;
+    return () => this.service.pdf(id);
+  });
+  /** Compra: solo se recarga si cambia la factura o su PDF de compra. */
+  private readonly claveCompra = computed(() => { const f = this.factura(); return f?.compraPdfNombre ? f.id : null; });
+  protected readonly fuenteCompra = computed(() => {
+    const id = this.claveCompra();
+    return id ? () => this.service.compraPdf(id) : null;
+  });
+  protected readonly tituloPdf = computed(() => this.esBorrador() ? 'Vista previa del borrador' : 'Factura ' + (this.factura()?.numero ?? ''));
+  /** Lo que Kilowy pone bajo cada PDF: periodo e importe (el de la compra lleva además su fichero). */
+  protected readonly subtituloPdf = computed(() => {
+    const f = this.factura();
+    return f ? `${formatDate(f.periodoDesde)} → ${formatDate(f.periodoHasta)} · ${formatEuro(f.total)}` : null;
+  });
+  protected readonly nombrePdf = computed(() => 'Factura ' + (this.factura()?.numero ?? 'borrador') + '.pdf');
+  protected readonly tituloCompra = computed(() => {
+    const c = this.factura()?.compraComercializadora;
+    return 'Factura de compra del periodo' + (c ? ' · ' + c : '');
+  });
+  protected readonly subtituloCompra = computed(() => {
+    const f = this.factura();
+    if (!f) return null;
+    return [`${formatDate(f.periodoDesde)} → ${formatDate(f.periodoHasta)}`,
+      f.compraTotal != null ? formatEuro(f.compraTotal) : null, f.compraPdfNombre].filter(Boolean).join(' · ');
+  });
   protected readonly puedeEnviar = computed(() => this.puedeEditar() && !this.esBorrador() && this.conPdf());
 
   /** Resumen de importes; en las de Kilowy solo lo que trae importe (el desglose quedó en Kilowy). */
