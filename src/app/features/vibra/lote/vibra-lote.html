@@ -1,0 +1,66 @@
+<a routerLink="/vibra/altas" class="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+  <ui-icon name="chevron-left" [size]="16" /> Altas
+</a>
+
+@if (error(); as msg) {
+  <div class="rounded-xl border border-danger/40 bg-danger-soft text-danger-fg px-4 py-3 mb-4" role="alert">{{ msg }}</div>
+} @else if (lote(); as l) {
+  <app-page-header [title]="l.etiqueta" [subtitle]="subtitulo()">
+    <a routerLink="/vibra/altas" [queryParams]="{ lote: l.id }" class="btn btn-secondary">
+      <ui-icon name="layers" [size]="16" /> Ver en Altas
+    </a>
+    @if (puedeEnviar() && l.numeroKilowy == null) {
+      <button type="button" class="btn btn-primary" (click)="enviar(l)" [disabled]="enviando() || !l.email"
+        [attr.aria-describedby]="l.email ? null : 'lote-sin-email'">
+        <ui-icon name="mail" [size]="16" /> {{ enviando() ? 'Enviando…' : 'Enviar contratos' }}
+      </button>
+    }
+  </app-page-header>
+  @if (puedeEnviar() && l.numeroKilowy == null && !l.email) {
+    <p id="lote-sin-email" class="mb-3 text-xs text-muted-foreground">Para enviar los contratos el lote necesita un email.</p>
+  }
+
+  <dl class="mb-4 grid grid-cols-1 gap-x-6 gap-y-2 rounded-xl border border-border bg-card p-4 text-sm sm:grid-cols-3">
+    <div><dt class="text-xs text-muted-foreground">Email (comunicaciones)</dt><dd>{{ l.email ?? '—' }}</dd></div>
+    <div><dt class="text-xs text-muted-foreground">Teléfono</dt><dd class="tabular-nums">{{ l.telefono1 ?? '—' }}</dd></div>
+    <div><dt class="text-xs text-muted-foreground">Dirección</dt><dd>{{ l.direccion || '—' }}</dd></div>
+    <div>
+      <dt class="text-xs text-muted-foreground">Alta del lote</dt>
+      <dd>{{ l.numeroKilowy != null ? 'Importado de Kilowy' : fmtDateTime(l.createdAt) + (l.creadoPor ? ' · ' + l.creadoPor : '') }}</dd>
+    </div>
+  </dl>
+
+  <section aria-labelledby="lote-contratos" class="rounded-xl border border-border bg-card">
+    <h2 id="lote-contratos" class="px-4 pt-4 font-semibold">
+      Contratos <span class="text-muted-foreground font-normal tabular-nums">({{ l.contratos.length }})</span>
+    </h2>
+    <div class="overflow-x-auto p-4">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-xs text-muted-foreground">
+            <th scope="col" class="py-2 pe-4 font-medium">Nº</th>
+            <th scope="col" class="py-2 pe-4 font-medium">Titular</th>
+            <th scope="col" class="py-2 pe-4 font-medium">DNI/CIF</th>
+            <th scope="col" class="py-2 pe-4 font-medium">CUPS</th>
+            <th scope="col" class="py-2 font-medium">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of l.contratos; track c.id) {
+            <tr class="border-t border-border">
+              <td class="py-2 pe-4 tabular-nums">{{ c.numeroContrato ?? '—' }}</td>
+              <td class="py-2 pe-4">{{ c.titular ?? '—' }}</td>
+              <td class="py-2 pe-4 tabular-nums">{{ c.nifCif ?? '—' }}</td>
+              <td class="py-2 pe-4 tabular-nums">{{ c.cups ?? '—' }}</td>
+              <td class="py-2"><app-status-badge size="sm" [tone]="estadoTone(c.estado)">{{ estadoLabel(c.estado) }}</app-status-badge></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="py-4 text-muted-foreground">Este lote no tiene contratos.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else {
+  <app-table-skeleton />
+}

@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormArray, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable, catchError, map, of, switchMap, takeWhile, tap, timer } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { PageHeader } from '../../../shared/components/page-header/page-header';
 import { FormDialog } from '../../../shared/components/form-dialog/form-dialog';
@@ -33,6 +34,7 @@ import {
   VibraAltaServicio,
   VibraTarifa,
   ZonaServicioVibra,
+  TARIFAS_ACCESO,
 } from '../../../core/models';
 import { fechaProximaDotClass, formatDate, formatDateTime } from '../../../shared/utils/format';
 import { mensajeError } from '../../../shared/utils/http-error';
@@ -87,7 +89,7 @@ interface MenusFila { acciones: ActionsMenuItem[]; estados: ActionsMenuItem[]; c
   selector: 'app-vibra-altas',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FormsModule, ReactiveFormsModule, NgTemplateOutlet,
+    FormsModule, ReactiveFormsModule, NgTemplateOutlet, RouterLink,
     PageHeader, FormDialog, ConfirmDialog, StatusBadge, Pagination, TableSkeleton, Icon, ActionsMenu, CellTail,
   ],
   templateUrl: './vibra-altas.html',
@@ -99,6 +101,7 @@ export class VibraAltas {
   private readonly fb = inject(FormBuilder);
   private readonly tarifaService = inject(VibraTarifaService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
 
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
@@ -277,7 +280,7 @@ export class VibraAltas {
   protected readonly modosServicio = Object.keys(MODO_SERVICIO_LABEL) as ModoServicioVibra[];
   protected readonly modoServicioLabel = MODO_SERVICIO_LABEL;
   protected readonly ivasServicio = [21, 10, 5, 0] as const;
-  protected readonly tarifasAcceso = ['2.0TD', '3.0TD', '3.0TDVE', '6.1TD', '6.1TDVE', '6.2TD', '6.3TD', '6.4TD'] as const;
+  protected readonly tarifasAcceso = TARIFAS_ACCESO;
   protected readonly preciosCargando = signal(false);
   protected readonly preciosForm = this.fb.group({
     modo: ['producto' as 'producto' | 'propios'],
@@ -295,6 +298,9 @@ export class VibraAltas {
   protected readonly esAdmin = computed(() => this.auth.hasRole('admin'));
   protected readonly fichasEstado = signal<KilowyFichasEstado | null>(null);
   protected readonly fichasResumenOpen = signal(false);
+
+  /** ?lote=… desde la pantalla del lote: solo sus contratos. */
+  protected readonly loteFilter = signal<string | null>(inject(ActivatedRoute).snapshot.queryParamMap.get('lote'));
 
   constructor() {
     this.load();
@@ -333,7 +339,14 @@ export class VibraAltas {
     });
   }
 
+  protected quitarFiltroLote(): void {
+    this.loteFilter.set(null);
+    this.router.navigate([], { queryParams: { lote: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    this.load();
+  }
+
   protected limpiarFiltros(): void {
+    this.loteFilter.set(null);
     this.q = '';
     this.estadoFilter = '';
     this.colaboradorFilter = '';
@@ -381,6 +394,7 @@ export class VibraAltas {
       tramitado: this.tramitadoFilter === '' ? undefined : this.tramitadoFilter === 'si',
       fechaDesde: this.fechaDesdeFilter || undefined,
       fechaHasta: this.fechaHastaFilter || undefined,
+      loteId: this.loteFilter() ?? undefined,
     };
   }
 

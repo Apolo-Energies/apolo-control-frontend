@@ -272,6 +272,16 @@
   .campo :user-invalid ~ .error-msg {
     display: block;
   }
+  /* Error devuelto por el servidor (p. ej. alta en lote): visible siempre */
+  .campo :is(input, select, textarea)[aria-invalid="true"] {
+    border-color: var(--color-danger);
+    background-color: var(--color-danger-soft);
+  }
+  .campo .error-srv {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--color-danger-fg);
+  }
 
   /* Barra de progreso nativa: solo color y ancho (más estilo desactiva el de la plataforma) */
   progress.progreso {

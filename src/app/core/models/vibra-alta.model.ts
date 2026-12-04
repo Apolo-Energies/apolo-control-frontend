@@ -58,6 +58,12 @@ export interface VibraAlta {
   colaborador: string | null;
   mesLiquidacion: string | null;
 
+  /** Lote multipunto / multiCIF; null si se dio de alta suelto. */
+  loteId?: string | null;
+  alquilerContadorDia?: number | null;
+  correspondencia?: string | null;
+  correspondenciaOtra?: string | null;
+
   potenciaOriginal: string | null;
   potenciaP1: number | null;
   potenciaP2: number | null;
@@ -226,4 +232,9 @@ export interface VibraAltaFilter {
   tramitado?: boolean;
   fechaDesde?: string;
   fechaHasta?: string;
+  /** Solo los contratos de un lote. */
+  loteId?: string;
 }
+
+/** Tarifas de acceso (las de Kilowy). */
+export const TARIFAS_ACCESO = ['2.0TD', '3.0TD', '3.0TDVE', '6.1TD', '6.1TDVE', '6.2TD', '6.2TDVE', '6.3TD', '6.4TD'] as const;
