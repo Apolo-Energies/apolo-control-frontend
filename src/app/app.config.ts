@@ -13,7 +13,7 @@ import { isPlatformBrowser, registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
 import { providePrimeNG } from 'primeng/config';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import Aura from '@primeuix/themes/aura';
+import { AuraControl } from './core/theme/aura-control';
 
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
@@ -31,7 +31,7 @@ export const appConfig: ApplicationConfig = {
     { provide: LOCALE_ID, useValue: 'es-ES' },
     provideRouter(routes, withComponentInputBinding()),
     providePrimeNG({
-      theme: { preset: Aura, options: { darkModeSelector: '.dark' } },
+      theme: { preset: AuraControl, options: { darkModeSelector: '.dark' } },
     }),
     MessageService,
     ConfirmationService,
