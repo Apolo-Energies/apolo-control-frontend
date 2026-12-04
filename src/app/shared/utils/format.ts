@@ -213,6 +213,12 @@ export function fechaProximaDotClass(iso: string | null | undefined): string {
 
 // Convierte texto introducido por el usuario a número. Acepta "0,149", "0.149" y "1.234,5".
 // Vacío → null. Texto no numérico → NaN.
+/** Hoy en formato de input date (fecha local, no UTC). */
+export function hoyIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function parseDecimal(value: unknown): number | null {
   if (value == null) return null;
   if (typeof value === 'number') return value;

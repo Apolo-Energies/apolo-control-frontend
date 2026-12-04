@@ -1,0 +1,118 @@
+<app-page-header title="Puntos de suministro" [subtitle]="total() + ' puntos Vibra'">
+  @if (puedeEditar()) {
+    <button type="button" class="btn btn-secondary" (click)="exportExcel()">
+      <ui-icon name="download" [size]="16" /> Excel
+    </button>
+    <a routerLink="/vibra/puntos/nuevo" class="btn btn-primary">
+      <ui-icon name="plus" [size]="16" /> Registrar nuevo
+    </a>
+  }
+</app-page-header>
+
+<search class="mb-4 block">
+  <form class="filterbar" (ngSubmit)="buscar()">
+    <div class="filter filter-grow">
+      <label for="pun-q">Buscar</label>
+      <input id="pun-q" type="search" name="q" [(ngModel)]="q" placeholder="CUPS, cliente, DNI/CIF, vía o población"
+        autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
+    </div>
+    <div class="filter">
+      <label for="pun-tipo">Tipo</label>
+      <select id="pun-tipo" name="tipo" [(ngModel)]="tipo" (change)="buscar()">
+        <option value="">Luz y gas</option>
+        <option value="LUZ">Solo luz</option>
+        <option value="GAS">Solo gas</option>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-secondary">
+        <ui-icon name="search" [size]="16" /> Buscar
+      </button>
+      <button type="button" class="btn btn-ghost" (click)="limpiarFiltros()">Limpiar</button>
+    </div>
+  </form>
+</search>
+
+@if (error(); as msg) {
+  <div class="rounded-xl border border-danger/40 bg-danger-soft text-danger-fg px-4 py-3 mb-4" role="alert">
+    {{ msg }} <button type="button" (click)="load()" class="ml-2 underline">Reintentar</button>
+  </div>
+}
+
+<ng-template #th let-campo="campo" let-label="label">
+  <button type="button" class="th-sort" (click)="setSort(campo)">
+    {{ label }}
+    @if (sortField() === campo) {
+      <ui-icon [name]="sortDir() === 'asc' ? 'arrow-up' : 'arrow-down'" [size]="12" aria-hidden="true" />
+    }
+  </button>
+</ng-template>
+
+@if (loading() && !result()) {
+  <app-table-skeleton [cols]="6" [rows]="8" />
+} @else {
+  <div class="rounded-2xl border border-border bg-card overflow-hidden">
+    <div class="vtable-region" tabindex="0" role="region" aria-labelledby="puntos-caption" style="--vtable-min: 64rem">
+      <table class="vtable">
+        <caption id="puntos-caption" class="sr-only">Puntos de suministro Vibra</caption>
+        <colgroup>
+          <col style="inline-size: 13rem" />
+          <col class="col-texto" />
+          <col class="col-texto" />
+          <col style="inline-size: 11rem" />
+          <col style="inline-size: 5rem" />
+          <col style="inline-size: 7rem" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col" class="vtable-fix" [attr.aria-sort]="ariaSort('cups')">
+              <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'cups', label: 'CUPS' }" />
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('cliente.nombre')">
+              <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'cliente.nombre', label: 'Cliente' }" />
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('direccion')">
+              <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'direccion', label: 'Dirección' }" />
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('poblacion')">
+              <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'poblacion', label: 'Población' }" />
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('tipo')">
+              <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'tipo', label: 'Tipo' }" />
+            </th>
+            <th scope="col" [attr.aria-sort]="ariaSort('tarifaAcceso')">
+              <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'tarifaAcceso', label: 'Tarifa / Peaje' }" />
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of rows(); track p.id) {
+            <tr>
+              <th scope="row" class="vtable-fix">
+                <a [routerLink]="['/vibra/puntos', p.id]" class="font-medium tabular-nums cell-nowrap hover:underline underline-offset-2">{{ p.cups }}</a>
+              </th>
+              <td data-label="Cliente">
+                <a [routerLink]="['/vibra/clientes', p.clienteId]" class="cell-clamp2 hover:underline underline-offset-2" [title]="p.clienteNombre">{{ p.clienteNombre }}</a>
+                <span class="cell-sub tabular-nums">{{ p.clienteNif }}</span>
+              </td>
+              <td data-label="Dirección"><span class="cell-clamp2" [title]="p.direccion ?? ''">{{ p.direccion ?? '—' }}</span></td>
+              <td data-label="Población"><span class="cell-clamp2" [title]="p.poblacion ?? ''">{{ p.poblacion ?? '—' }}</span></td>
+              <td data-label="Tipo">{{ tipoSuministro[p.tipo] }}</td>
+              <td data-label="Tarifa / Peaje" class="cell-nowrap">{{ p.tarifaAcceso ?? '—' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="vtable-empty">
+              {{ tipo === 'GAS' ? 'No hay puntos de gas.' : 'Sin puntos de suministro con estos filtros.' }}
+            </td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (totalPages() > 1) {
+      <div class="border-t border-border">
+        <app-pagination [page]="page()" [pageSize]="size()" [totalElements]="total()" [totalPages]="totalPages()"
+          (pageChange)="onPage($event)" (pageSizeChange)="onPageSize($event)" />
+      </div>
+    }
+  </div>
+}

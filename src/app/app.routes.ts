@@ -258,6 +258,18 @@ export const routes: Routes = [
             loadComponent: () => import('./features/vibra/clientes/vibra-clientes').then((m) => m.VibraClientes),
           },
           {
+            path: 'puntos',
+            loadComponent: () => import('./features/vibra/puntos/vibra-puntos').then((m) => m.VibraPuntos),
+          },
+          {
+            path: 'puntos/nuevo',
+            loadComponent: () => import('./features/vibra/punto-nuevo/vibra-punto-nuevo').then((m) => m.VibraPuntoNuevo),
+          },
+          {
+            path: 'puntos/:id',
+            loadComponent: () => import('./features/vibra/punto-ficha/vibra-punto-ficha').then((m) => m.VibraPuntoFichaView),
+          },
+          {
             path: 'clientes/:id',
             loadComponent: () =>
               import('./features/vibra/cliente-ficha/vibra-cliente-ficha').then((m) => m.VibraClienteFichaView),

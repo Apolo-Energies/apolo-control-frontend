@@ -81,7 +81,9 @@
             @for (s of f.suministros; track s.id) {
               <tr>
                 <th scope="row" class="vtable-fix">
-                  <span [cellTail]="s.cups" [title]="s.cups"></span>
+                  <a [routerLink]="['/vibra/puntos', s.id]" class="hover:underline underline-offset-2" [attr.aria-label]="'Ficha del punto ' + s.cups">
+                    <span [cellTail]="s.cups" [title]="s.cups"></span>
+                  </a>
                 </th>
                 <td data-label="Dirección">
                   <span class="cell-clamp2" [title]="s.direccion ?? ''">{{ s.direccion ?? 'Sin dirección' }}</span>
