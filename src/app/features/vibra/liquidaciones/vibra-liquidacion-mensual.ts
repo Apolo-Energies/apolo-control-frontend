@@ -17,7 +17,7 @@ import { NotificationService } from '../../../core/services/notification.service
 import {
   EstadoLiquidacionMensual, VibraColaborador, VibraLiquidacionLinea, VibraLiquidacionMensual,
 } from '../../../core/models';
-import { formatDate, formatEuro, formatMonthLong } from '../../../shared/utils/format';
+import { formatDate, formatEuro, formatMonthLong, hoyIso } from '../../../shared/utils/format';
 import { CellTail } from '../../../shared/components/cell-tail/cell-tail';
 
 /** Liquidación de un colaborador y mes (como Kilowy: persona → mes a mes). */
@@ -138,11 +138,6 @@ export class VibraLiquidacionMensualView {
   protected readonly eur = formatEuro;
   protected readonly fecha = formatDate;
   protected readonly mesLargo = formatMonthLong;
-}
-
-function hoyIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function hoyMes(): string {

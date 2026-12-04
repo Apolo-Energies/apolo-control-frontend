@@ -1,0 +1,110 @@
+<a routerLink="/vibra/puntos" class="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+  <ui-icon name="chevron-left" [size]="16" /> Puntos de suministro
+</a>
+<app-page-header title="Registrar punto de suministro" subtitle="El punto se registra sobre un cliente: elígelo primero." />
+
+<section aria-labelledby="pn-cliente-t" class="mb-4 rounded-xl border border-border bg-card p-4 text-sm">
+  <h2 id="pn-cliente-t" class="mb-3 font-semibold">1. Cliente</h2>
+  @if (cliente(); as c) {
+    <div class="flex flex-wrap items-center gap-3">
+      <span><span class="font-medium">{{ c.nombre }}</span> <span class="text-muted-foreground tabular-nums">· {{ c.nif }}</span></span>
+      <button type="button" class="btn btn-ghost" (click)="cliente.set(null)">Cambiar</button>
+    </div>
+  } @else {
+    <form class="flex flex-wrap items-end gap-3" (ngSubmit)="buscarCliente()">
+      <div class="campo vfield min-w-64 grow">
+        <label for="pn-busca">Buscar cliente</label>
+        <input id="pn-busca" type="search" name="busqueda" [(ngModel)]="busqueda" placeholder="Nombre o DNI/CIF"
+          autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
+      </div>
+      <button type="submit" class="btn btn-secondary" [disabled]="buscando()"><ui-icon name="search" [size]="16" /> Buscar</button>
+    </form>
+    @if (candidatos(); as cs) {
+      @if (cs.length) {
+        <ul class="mt-3 divide-y divide-border rounded-lg border border-border">
+          @for (c of cs; track c.id) {
+            <li>
+              <button type="button" class="flex w-full items-center justify-between gap-3 px-3 py-2 text-start hover:bg-muted" (click)="elegir(c)">
+                <span class="font-medium">{{ c.nombre }}</span>
+                <span class="text-muted-foreground tabular-nums">{{ c.nif }} · {{ c.poblacion ?? '—' }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="mt-3 text-muted-foreground" role="status">
+          Ningún cliente coincide. ¿Cliente nuevo? <a routerLink="/vibra/clientes" class="underline underline-offset-2">Dalo de alta primero</a>.
+        </p>
+      }
+    }
+  }
+</section>
+
+@if (cliente()) {
+  <form [formGroup]="form" class="vform space-y-4 text-sm" (ngSubmit)="crear()" novalidate>
+    <fieldset>
+      <legend>2. El punto</legend>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-6">
+        <div class="campo col-span-2 sm:col-span-3">
+          <label for="pn-cups">CUPS <span aria-hidden="true">*</span></label>
+          <input id="pn-cups" formControlName="cups" required autocomplete="off" autocapitalize="characters" spellcheck="false" class="tabular-nums" />
+        </div>
+        <div class="campo">
+          <label for="pn-tipo">Tipo</label>
+          <select id="pn-tipo" formControlName="tipo"><option value="LUZ">Luz</option><option value="GAS">Gas</option></select>
+        </div>
+        <div class="campo sm:col-span-2">
+          <label for="pn-tarifa">Tarifa de acceso</label>
+          <select id="pn-tarifa" formControlName="tarifaAcceso">@for (t of tarifas; track t) { <option [value]="t">{{ t }}</option> }</select>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Dirección del suministro</legend>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-6">
+        <div class="campo sm:col-span-2">
+          <label for="pn-tipoVia">Tipo de vía</label>
+          <select id="pn-tipoVia" formControlName="tipoVia">@for (t of tiposVia; track t) { <option [value]="t">{{ t }}</option> }</select>
+        </div>
+        <div class="campo col-span-2 sm:col-span-4"><label for="pn-via">Nombre de la vía</label><input id="pn-via" formControlName="via" autocomplete="off" /></div>
+        <div class="campo"><label for="pn-numero">Número</label><input id="pn-numero" formControlName="numero" autocomplete="off" /></div>
+        <div class="campo"><label for="pn-escalera">Escalera</label><input id="pn-escalera" formControlName="escalera" autocomplete="off" /></div>
+        <div class="campo"><label for="pn-piso">Piso</label><input id="pn-piso" formControlName="piso" autocomplete="off" /></div>
+        <div class="campo"><label for="pn-puerta">Puerta</label><input id="pn-puerta" formControlName="puerta" autocomplete="off" /></div>
+        <div class="campo sm:col-span-2"><label for="pn-cp">Código postal</label><input id="pn-cp" formControlName="cp" inputmode="numeric" autocomplete="off" class="tabular-nums" /></div>
+        <div class="campo col-span-2 sm:col-span-3"><label for="pn-poblacion">Población</label><input id="pn-poblacion" formControlName="poblacion" autocomplete="off" /></div>
+        <div class="campo col-span-2 sm:col-span-3"><label for="pn-provincia">Provincia</label><input id="pn-provincia" formControlName="provincia" autocomplete="off" /></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>4. Condiciones iniciales (opcional)</legend>
+      <div class="grid grid-cols-3 gap-3 sm:grid-cols-6" formArrayName="potencias">
+        @for (p of periodos; track p; let i = $index) {
+          @if (p <= nPotencias()) {
+            <div class="campo">
+              <label [for]="'pn-p' + p">Potencia P{{ p }} (kW)</label>
+              <input [id]="'pn-p' + p" [formControlName]="i" inputmode="decimal" autocomplete="off" class="tabular-nums" />
+            </div>
+          }
+        }
+      </div>
+      <div class="mt-3 grid grid-cols-2 gap-3">
+        <div class="campo"><label for="pn-alquiler">Alquiler contador (€/día)</label><input id="pn-alquiler" formControlName="alquilerContadorDia" inputmode="decimal" autocomplete="off" class="tabular-nums" /></div>
+        <div class="campo"><label for="pn-consumo">Consumo anual (kWh)</label><input id="pn-consumo" formControlName="consumoAnual" inputmode="decimal" autocomplete="off" class="tabular-nums" /></div>
+      </div>
+      <p class="mt-2 text-xs text-muted-foreground">Con la potencia P1 se guardan como condiciones vigentes desde hoy.</p>
+    </fieldset>
+
+    @if (error(); as msg) {
+      <p class="rounded-lg border border-danger/40 bg-danger-soft px-4 py-3 text-danger-fg" role="alert">{{ msg }}</p>
+    }
+    <div class="flex justify-end gap-3 pb-6">
+      <a routerLink="/vibra/puntos" class="btn btn-ghost">Cancelar</a>
+      <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+        <ui-icon name="check" [size]="16" /> {{ enviando() ? 'Registrando…' : 'Registrar punto' }}
+      </button>
+    </div>
+  </form>
+}
