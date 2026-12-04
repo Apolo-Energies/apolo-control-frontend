@@ -1,0 +1,360 @@
+<a routerLink="/vibra/altas" class="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+  <ui-icon name="chevron-left" [size]="16" /> Altas
+</a>
+<app-page-header [title]="multiCif() ? 'Registrar contrato · multiCIF' : 'Registrar contrato · multipunto'"
+  [subtitle]="multiCif()
+    ? 'Un firmante (el administrador) y un contrato por cada empresa con su suministro completo y su cuenta. Las comunicaciones van siempre al firmante.'
+    : 'Un titular con varios suministros: añade cada CUPS con todos sus datos (dirección, potencias, alquiler del contador, su cuenta y su correspondencia). El producto es único para todos.'">
+  <button type="button" class="btn btn-ghost" (click)="descartarBorrador()">
+    <ui-icon name="x" [size]="16" /> Vaciar formulario
+  </button>
+</app-page-header>
+
+<!-- Dirección (titular/firmante o suministro) -->
+<ng-template #dirTpl let-g let-pre="pre">
+  <div [formGroup]="g" class="grid grid-cols-2 sm:grid-cols-12 gap-3">
+    <div class="campo sm:col-span-2">
+      <label [for]="pre + '-tipoVia'">Tipo de vía</label>
+      <select [id]="pre + '-tipoVia'" formControlName="tipoVia">
+        @for (t of tiposVia; track t) { <option [value]="t">{{ t }}</option> }
+      </select>
+    </div>
+    <div class="campo col-span-2 sm:col-span-4">
+      <label [for]="pre + '-via'">Nombre de la vía</label>
+      <input [id]="pre + '-via'" formControlName="via" autocomplete="off" />
+    </div>
+    <div class="campo sm:col-span-1">
+      <label [for]="pre + '-numero'">Número</label>
+      <input [id]="pre + '-numero'" formControlName="numero" autocomplete="off" />
+    </div>
+    <div class="campo sm:col-span-1">
+      <label [for]="pre + '-escalera'">Escalera</label>
+      <input [id]="pre + '-escalera'" formControlName="escalera" autocomplete="off" />
+    </div>
+    <div class="campo sm:col-span-1">
+      <label [for]="pre + '-piso'">Piso</label>
+      <input [id]="pre + '-piso'" formControlName="piso" autocomplete="off" />
+    </div>
+    <div class="campo sm:col-span-1">
+      <label [for]="pre + '-puerta'">Puerta</label>
+      <input [id]="pre + '-puerta'" formControlName="puerta" autocomplete="off" />
+    </div>
+    <div class="campo sm:col-span-2">
+      <label [for]="pre + '-cp'">Código postal</label>
+      <input [id]="pre + '-cp'" formControlName="cp" inputmode="numeric" autocomplete="off" class="tabular-nums" />
+    </div>
+    <div class="campo col-span-2 sm:col-span-6">
+      <label [for]="pre + '-poblacion'">Población</label>
+      <input [id]="pre + '-poblacion'" formControlName="poblacion" autocomplete="off" />
+    </div>
+    <div class="campo col-span-2 sm:col-span-6">
+      <label [for]="pre + '-provincia'">Provincia</label>
+      <input [id]="pre + '-provincia'" formControlName="provincia" autocomplete="off" />
+    </div>
+  </div>
+</ng-template>
+
+<!-- Campo con su error del servidor -->
+<ng-template #errTpl let-fila="fila" let-campo="campo">
+  @if (error(fila, campo); as msg) {
+    <span class="error-srv" [id]="idError(fila, campo)">Error: {{ msg }}</span>
+  }
+</ng-template>
+
+@if (errores().length) {
+  <div #resumen tabindex="-1" role="alert" class="mb-4 rounded-xl border border-danger/40 bg-danger-soft px-4 py-3 text-sm text-danger-fg">
+    <p class="font-medium">No se ha creado ningún contrato. Corrige {{ errores().length === 1 ? 'este dato' : 'estos ' + errores().length + ' datos' }}:</p>
+    <ul class="mt-1 list-disc ps-5">
+      @for (e of errores(); track $index) {
+        <li>
+          <button type="button" class="underline underline-offset-2 text-start" (click)="irAError(e)">
+            {{ e.fila == null ? '' : (multiCif() ? 'Contrato ' : 'CUPS ') + e.fila + ': ' }}{{ e.mensaje }}
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+}
+
+<form [formGroup]="form" class="vform space-y-4 text-sm" (ngSubmit)="crear()" novalidate>
+  <!-- 1. Titular / firmante -->
+  <fieldset formGroupName="titular">
+    <legend>{{ multiCif() ? '1. El firmante (administrador / representante de todas)' : '1. El titular' }}</legend>
+    <div class="grid grid-cols-1 sm:grid-cols-6 gap-3">
+      <div class="campo sm:col-span-4">
+        <label for="c-nombre">{{ multiCif() ? 'Nombre del firmante' : 'Nombre / Razón social' }} <span aria-hidden="true">*</span></label>
+        <input id="c-nombre" formControlName="nombre" required autocomplete="off"
+          [attr.aria-invalid]="error(null, 'titular.nombre') ? true : null"
+          [attr.aria-describedby]="error(null, 'titular.nombre') ? idError(null, 'titular.nombre') : null" />
+        <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: null, campo: 'titular.nombre' }" />
+      </div>
+      <div class="campo sm:col-span-2">
+        <label for="c-nif">DNI/CIF <span aria-hidden="true">*</span></label>
+        <input id="c-nif" formControlName="nif" required autocomplete="off" autocapitalize="characters" spellcheck="false" class="tabular-nums"
+          [attr.aria-invalid]="error(null, 'titular.nif') ? true : null"
+          [attr.aria-describedby]="error(null, 'titular.nif') ? idError(null, 'titular.nif') : null" />
+        <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: null, campo: 'titular.nif' }" />
+      </div>
+      <div class="campo sm:col-span-2">
+        <label for="c-tel1">Teléfono 1</label>
+        <input id="c-tel1" type="tel" formControlName="telefono1" autocomplete="off" class="tabular-nums" />
+      </div>
+      <div class="campo sm:col-span-2">
+        <label for="c-tel2">Teléfono 2</label>
+        <input id="c-tel2" type="tel" formControlName="telefono2" autocomplete="off" class="tabular-nums" />
+      </div>
+      <div class="campo sm:col-span-2">
+        <label for="c-tel3">Teléfono 3</label>
+        <input id="c-tel3" type="tel" formControlName="telefono3" autocomplete="off" class="tabular-nums" />
+      </div>
+      <div class="campo sm:col-span-3">
+        <label for="c-email">Email (comunicaciones)</label>
+        <input id="c-email" type="email" formControlName="email" autocomplete="off" autocapitalize="none" spellcheck="false"
+          [attr.aria-invalid]="error(null, 'titular.email') ? true : null"
+          [attr.aria-describedby]="error(null, 'titular.email') ? idError(null, 'titular.email') : null" />
+        <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: null, campo: 'titular.email' }" />
+      </div>
+      @if (!multiCif()) {
+        <div class="campo sm:col-span-3">
+          <label for="c-ibanGeneral">IBAN general del titular</label>
+          <input id="c-ibanGeneral" formControlName="ibanGeneral" autocomplete="off" autocapitalize="characters" spellcheck="false" class="tabular-nums"
+            [attr.aria-invalid]="error(null, 'titular.ibanGeneral') ? true : null"
+            [attr.aria-describedby]="'c-ibanGeneral-ayuda' + (error(null, 'titular.ibanGeneral') ? ' ' + idError(null, 'titular.ibanGeneral') : '')" />
+          <span id="c-ibanGeneral-ayuda" class="text-xs text-muted-foreground">Si un CUPS no trae cuenta, se usa esta.</span>
+          <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: null, campo: 'titular.ibanGeneral' }" />
+        </div>
+      }
+    </div>
+    <p class="mt-4 mb-2 text-xs font-medium text-muted-foreground">
+      {{ multiCif() ? 'Dirección del firmante (a ella van las comunicaciones)' : 'Dirección del titular' }}
+    </p>
+    <ng-container [ngTemplateOutlet]="dirTpl" [ngTemplateOutletContext]="{ $implicit: form.controls.titular.controls.direccion, pre: 'c-dir' }" />
+  </fieldset>
+
+  <!-- 2. Producto -->
+  <fieldset formGroupName="producto">
+    <legend>2. El producto (único para todos los contratos)</legend>
+    <p class="mb-3 text-xs text-muted-foreground">
+      Su tarifa de acceso vale para todas las filas. Si alguien quiere precios o accesos distintos por suministro, que haga lotes separados.
+    </p>
+    <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+      <div class="campo sm:col-span-2">
+        <label for="c-tarifaAcceso">Tarifa de acceso <span aria-hidden="true">*</span></label>
+        <select id="c-tarifaAcceso" formControlName="tarifaAcceso">
+          @for (t of tarifasAcceso; track t) { <option [value]="t">{{ t }}</option> }
+        </select>
+      </div>
+      <div class="campo sm:col-span-2">
+        <label for="c-tipoProducto">Tipo de producto</label>
+        <select id="c-tipoProducto" formControlName="tipoProducto">
+          <option value="FIJO">Precio fijo</option>
+          <option value="INDEXADO">Indexado</option>
+        </select>
+      </div>
+      <div class="campo sm:col-span-2">
+        <label for="c-duracionMeses">Duración (meses)</label>
+        <input id="c-duracionMeses" formControlName="duracionMeses" inputmode="numeric" autocomplete="off" class="tabular-nums"
+          [attr.aria-invalid]="error(null, 'producto.duracionMeses') ? true : null"
+          [attr.aria-describedby]="error(null, 'producto.duracionMeses') ? idError(null, 'producto.duracionMeses') : null" />
+        <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: null, campo: 'producto.duracionMeses' }" />
+      </div>
+    </div>
+    @if (!indexado()) {
+      <div class="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-3" formArrayName="energia">
+        @for (p of periodos; track p; let i = $index) {
+          @if (p <= periodosEnergia()) {
+            <div class="campo">
+              <label [for]="i === 0 ? 'c-precioEnergia' : 'c-e' + p">Energía P{{ p }} (€/kWh)</label>
+              <input [id]="i === 0 ? 'c-precioEnergia' : 'c-e' + p" [formControlName]="i" inputmode="decimal" autocomplete="off" placeholder="0,139" class="tabular-nums"
+                [attr.aria-invalid]="i === 0 && error(null, 'producto.precioEnergia') ? true : null"
+                [attr.aria-describedby]="i === 0 && error(null, 'producto.precioEnergia') ? idError(null, 'producto.precioEnergia') : null" />
+              @if (i === 0) { <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: null, campo: 'producto.precioEnergia' }" /> }
+            </div>
+          }
+        }
+      </div>
+      <div class="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-3" formArrayName="potencia">
+        @for (p of periodos; track p; let i = $index) {
+          @if (p <= periodosPotencia()) {
+            <div class="campo">
+              <label [for]="i === 0 ? 'c-precioPotencia' : 'c-p' + p">Potencia P{{ p }} (€/kW·día)</label>
+              <input [id]="i === 0 ? 'c-precioPotencia' : 'c-p' + p" [formControlName]="i" inputmode="decimal" autocomplete="off" placeholder="0,0904" class="tabular-nums"
+                [attr.aria-invalid]="i === 0 && error(null, 'producto.precioPotencia') ? true : null"
+                [attr.aria-describedby]="i === 0 && error(null, 'producto.precioPotencia') ? idError(null, 'producto.precioPotencia') : null" />
+              @if (i === 0) { <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: null, campo: 'producto.precioPotencia' }" /> }
+            </div>
+          }
+        }
+      </div>
+    } @else {
+      <p class="mt-3 text-xs text-muted-foreground">Indexado: sin precios fijos, como en el alta normal.</p>
+    }
+  </fieldset>
+
+  <!-- 3. Fechas, estado y equipo -->
+  <fieldset formGroupName="comun">
+    <legend>3. Fechas, estado y equipo (para todos)</legend>
+    <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+      <div class="campo sm:col-span-2">
+        <label for="c-fechaFirma">Fecha de firma</label>
+        <input id="c-fechaFirma" type="date" formControlName="fechaFirma" />
+      </div>
+      <div class="campo sm:col-span-2">
+        <label for="c-fechaActivacion">Fecha de activación</label>
+        <input id="c-fechaActivacion" type="date" formControlName="fechaActivacion" />
+      </div>
+      <div class="campo sm:col-span-2">
+        <label for="c-estado">Estado</label>
+        <select id="c-estado" formControlName="estado">
+          @for (e of estados; track e) { <option [value]="e">{{ estadoLabel[e] }}</option> }
+        </select>
+      </div>
+      <div class="campo sm:col-span-3">
+        <label for="c-comercializadora">Compañía actual</label>
+        <select id="c-comercializadora" formControlName="comercializadora">
+          @for (c of comercializadoras; track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+      </div>
+      <div class="campo col-span-2 sm:col-span-3">
+        <label for="c-colaborador">Comercial</label>
+        <select id="c-colaborador" formControlName="colaborador" aria-describedby="c-colaborador-ayuda">
+          <option value="">— Ninguno —</option>
+          @for (c of colaboradores(); track c.clave) { <option [value]="c.nombre">{{ c.nombre }}</option> }
+        </select>
+        <span id="c-colaborador-ayuda" class="text-xs text-muted-foreground">Todos los contratos del lote llevan este comercial.</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- 4. Suministros / contratos -->
+  <fieldset>
+    <legend>{{ multiCif() ? '4. Los contratos (uno por empresa)' : '4. Los suministros' }}</legend>
+    @if (error(null, 'filas'); as msg) {
+      <p class="error-srv mb-2" [id]="idError(null, 'filas')">Error: {{ msg }}</p>
+    }
+    <ol class="space-y-4" formArrayName="filas">
+      @for (f of filas.controls; track f; let i = $index) {
+        @let n = i + 1;
+        <li [formGroupName]="i" class="rounded-xl border p-4"
+          [class]="erroresDeFila(n) ? 'border-danger/50' : 'border-border'"
+          [attr.aria-label]="(multiCif() ? 'Contrato ' : 'CUPS ') + n">
+          <div class="mb-3 flex items-center justify-between gap-3">
+            <h3 class="font-medium">
+              {{ multiCif() ? 'Contrato' : 'CUPS' }} <span class="tabular-nums">{{ n }}</span>
+              @if (erroresDeFila(n); as k) {
+                <span class="ms-2 text-xs font-normal text-danger-fg">· {{ k }} {{ k === 1 ? 'error' : 'errores' }}</span>
+              }
+            </h3>
+            @if (filas.length > 1) {
+              <button type="button" class="btn btn-ghost" (click)="quitarFila(i)" [attr.aria-label]="'Quitar ' + (multiCif() ? 'contrato ' : 'CUPS ') + n">
+                <ui-icon name="trash" [size]="16" /> Quitar
+              </button>
+            }
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+            @if (multiCif()) {
+              <div class="campo col-span-2 sm:col-span-4">
+                <label [for]="'f' + i + '-nombre'">Empresa / Titular <span aria-hidden="true">*</span></label>
+                <input [id]="'f' + i + '-nombre'" formControlName="nombre" autocomplete="off"
+                  [attr.aria-invalid]="error(n, 'nombre') ? true : null"
+                  [attr.aria-describedby]="error(n, 'nombre') ? idError(n, 'nombre') : null" />
+                <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: n, campo: 'nombre' }" />
+              </div>
+              <div class="campo col-span-2 sm:col-span-2">
+                <label [for]="'f' + i + '-nif'">CIF <span aria-hidden="true">*</span></label>
+                <input [id]="'f' + i + '-nif'" formControlName="nif" autocomplete="off" autocapitalize="characters" spellcheck="false" class="tabular-nums"
+                  [attr.aria-invalid]="error(n, 'nif') ? true : null"
+                  [attr.aria-describedby]="error(n, 'nif') ? idError(n, 'nif') : null" />
+                <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: n, campo: 'nif' }" />
+              </div>
+            }
+            <div class="campo col-span-2 sm:col-span-3">
+              <label [for]="'f' + i + '-cups'">CUPS <span aria-hidden="true">*</span></label>
+              <input [id]="'f' + i + '-cups'" formControlName="cups" autocomplete="off" autocapitalize="characters" spellcheck="false" class="tabular-nums"
+                [attr.aria-invalid]="error(n, 'cups') ? true : null"
+                [attr.aria-describedby]="error(n, 'cups') ? idError(n, 'cups') : null" />
+              <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: n, campo: 'cups' }" />
+            </div>
+            <div class="campo sm:col-span-1">
+              <label [for]="'f' + i + '-consumoAnual'">Consumo anual (kWh)</label>
+              <input [id]="'f' + i + '-consumoAnual'" formControlName="consumoAnual" inputmode="decimal" autocomplete="off" class="tabular-nums"
+                [attr.aria-invalid]="error(n, 'consumoAnual') ? true : null"
+                [attr.aria-describedby]="error(n, 'consumoAnual') ? idError(n, 'consumoAnual') : null" />
+              <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: n, campo: 'consumoAnual' }" />
+            </div>
+            <div class="campo sm:col-span-2">
+              <label [for]="'f' + i + '-alquilerDia'">Alquiler de contador (€/día)</label>
+              <input [id]="'f' + i + '-alquilerDia'" formControlName="alquilerDia" inputmode="decimal" autocomplete="off" placeholder="0,026589" class="tabular-nums"
+                [attr.aria-invalid]="error(n, 'alquilerDia') ? true : null"
+                [attr.aria-describedby]="error(n, 'alquilerDia') ? idError(n, 'alquilerDia') : null" />
+              <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: n, campo: 'alquilerDia' }" />
+            </div>
+          </div>
+
+          <div class="mt-3 grid grid-cols-3 sm:grid-cols-6 gap-3" formArrayName="potencias">
+            @for (p of periodos; track p; let j = $index) {
+              @if (p <= periodosPotencia()) {
+                <div class="campo">
+                  <label [for]="'f' + i + '-pot' + p">Potencia P{{ p }} (kW)@if (p === 1) { <span aria-hidden="true"> *</span> }</label>
+                  <input [id]="'f' + i + '-pot' + p" [formControlName]="j" inputmode="decimal" autocomplete="off" class="tabular-nums"
+                    [attr.aria-invalid]="p === 1 && error(n, 'potencias') ? true : null"
+                    [attr.aria-describedby]="p === 1 && error(n, 'potencias') ? idError(n, 'potencias') : null" />
+                  @if (p === 1) { <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: n, campo: 'potencias' }" /> }
+                </div>
+              }
+            }
+          </div>
+
+          <div class="mt-3 grid grid-cols-1 sm:grid-cols-6 gap-3">
+            <div class="campo sm:col-span-3">
+              <label [for]="'f' + i + '-iban'">
+                {{ multiCif() ? 'IBAN de la empresa' : 'IBAN de este suministro' }}@if (multiCif()) { <span aria-hidden="true"> *</span> }
+              </label>
+              <input [id]="'f' + i + '-iban'" formControlName="iban" autocomplete="off" autocapitalize="characters" spellcheck="false" class="tabular-nums"
+                [attr.aria-invalid]="error(n, 'iban') ? true : null"
+                [attr.aria-describedby]="(multiCif() ? '' : 'f' + i + '-iban-ayuda ') + (error(n, 'iban') ? idError(n, 'iban') : '')" />
+              @if (!multiCif()) { <span [id]="'f' + i + '-iban-ayuda'" class="text-xs text-muted-foreground">Vacío = el del titular.</span> }
+              <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: n, campo: 'iban' }" />
+            </div>
+            @if (!multiCif()) {
+              <div class="campo sm:col-span-3">
+                <label [for]="'f' + i + '-correspondencia'">Correspondencia de este contrato</label>
+                <select [id]="'f' + i + '-correspondencia'" formControlName="correspondencia">
+                  @for (c of correspondencias; track c[0]) { <option [value]="c[0]">{{ c[1] }}</option> }
+                </select>
+              </div>
+              @if (f.get('correspondencia')?.value === 'OTRA') {
+                <div class="campo sm:col-span-6">
+                  <label [for]="'f' + i + '-correspondenciaOtra'">Otra dirección de correspondencia <span aria-hidden="true">*</span></label>
+                  <input [id]="'f' + i + '-correspondenciaOtra'" formControlName="correspondenciaOtra" autocomplete="off"
+                    [attr.aria-invalid]="error(n, 'correspondenciaOtra') ? true : null"
+                    [attr.aria-describedby]="error(n, 'correspondenciaOtra') ? idError(n, 'correspondenciaOtra') : null" />
+                  <ng-container [ngTemplateOutlet]="errTpl" [ngTemplateOutletContext]="{ fila: n, campo: 'correspondenciaOtra' }" />
+                </div>
+              }
+            }
+          </div>
+
+          <p class="mt-4 mb-2 text-xs font-medium text-muted-foreground">Dirección del suministro</p>
+          <ng-container [ngTemplateOutlet]="dirTpl" [ngTemplateOutletContext]="{ $implicit: f.get('direccion'), pre: 'f' + i + '-dir' }" />
+        </li>
+      }
+    </ol>
+    <div class="mt-3 flex items-center gap-3">
+      <button id="c-filas" type="button" class="btn btn-secondary" (click)="anadirFila()" [disabled]="filas.length >= maxFilas">
+        <ui-icon name="plus" [size]="16" /> {{ multiCif() ? 'Nuevo contrato' : 'Añadir CUPS' }}
+      </button>
+      <span class="text-xs text-muted-foreground tabular-nums">{{ filas.length }} de {{ maxFilas }} como máximo</span>
+    </div>
+  </fieldset>
+
+  <div class="flex flex-wrap items-center justify-end gap-3 pb-6">
+    <p class="me-auto text-xs text-muted-foreground">Se crean todos los contratos o ninguno. El borrador se guarda en este navegador.</p>
+    <a routerLink="/vibra/altas" class="btn btn-ghost">Cancelar</a>
+    <button type="submit" class="btn btn-primary" [disabled]="enviando()">
+      <ui-icon name="check" [size]="16" />
+      {{ enviando() ? 'Creando…' : (multiCif() ? 'Crear los contratos del multiCIF' : 'Crear los contratos del multipunto') }}
+    </button>
+  </div>
+</form>

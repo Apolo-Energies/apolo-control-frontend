@@ -268,6 +268,16 @@ export const routes: Routes = [
               import('./features/vibra/altas/vibra-altas').then((m) => m.VibraAltas),
           },
           {
+            path: 'altas/lote/nuevo',
+            loadComponent: () =>
+              import('./features/vibra/lote-form/vibra-lote-form').then((m) => m.VibraLoteForm),
+          },
+          {
+            path: 'lotes/:id',
+            loadComponent: () =>
+              import('./features/vibra/lote/vibra-lote').then((m) => m.VibraLoteView),
+          },
+          {
             path: 'tramitacion',
             loadComponent: () =>
               import('./features/vibra/tramitacion/vibra-tramitacion').then((m) => m.VibraTramitacion),

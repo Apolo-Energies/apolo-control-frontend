@@ -22,6 +22,7 @@ export * from './job-ejecucion.model';
 export * from './perfil.model';
 export * from './notification.model';
 export * from './vibra-alta.model';
+export * from './vibra-lote.model';
 export * from './vibra-impago.model';
 export * from './vibra-tarifa.model';
 export * from './vibra-dashboard.model';

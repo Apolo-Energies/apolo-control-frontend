@@ -1,5 +1,13 @@
 <app-page-header title="Altas" [subtitle]="total() + ' altas'">
   <app-actions-menu [items]="masAcciones()" />
+  <a routerLink="/vibra/altas/lote/nuevo" [queryParams]="{ tipo: 'MULTIPUNTO' }" class="btn btn-secondary"
+    title="Un titular con varios suministros">
+    <ui-icon name="layers" [size]="16" /> Multipunto
+  </a>
+  <a routerLink="/vibra/altas/lote/nuevo" [queryParams]="{ tipo: 'MULTICIF' }" class="btn btn-secondary"
+    title="Un firmante con varias empresas">
+    <ui-icon name="users" [size]="16" /> MultiCIF
+  </a>
   <button primary type="button" class="btn btn-primary" (click)="openCreate()">
     <ui-icon name="plus" [size]="16" /> Nueva alta
   </button>
@@ -29,6 +37,14 @@
   }
 }
 
+@if (loteFilter(); as lote) {
+  <div role="status" class="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-4 py-2 text-sm">
+    <span>Solo los contratos de <a [routerLink]="['/vibra/lotes', lote]" class="underline underline-offset-2">un lote</a>.</span>
+    <button type="button" class="btn btn-ghost ms-auto" (click)="quitarFiltroLote()">
+      <ui-icon name="x" [size]="16" /> Ver todas las altas
+    </button>
+  </div>
+}
 <search class="mb-4 block">
   <form class="filterbar" (ngSubmit)="applyFilters()">
     <div class="filter filter-grow">
@@ -455,6 +471,15 @@
             </dl>
           </section>
         }
+      }
+
+      @if (d.loteId) {
+        <section aria-labelledby="det-lote">
+          <h3 id="det-lote" class="font-semibold mb-2">Lote</h3>
+          <p>Se dio de alta en un lote multipunto / multiCIF.
+            <a [routerLink]="['/vibra/lotes', d.loteId]" class="underline underline-offset-2">Ver el lote y sus contratos</a>
+          </p>
+        </section>
       }
 
       @if (d.colaborador || d.liquidado || d.comisionComercializadora != null || d.mesLiquidacion || d.historialLiquidaciones) {
