@@ -19,24 +19,17 @@
 <div [attr.role]="puedeVerBuzon() ? 'tabpanel' : null" [attr.aria-labelledby]="puedeVerBuzon() ? 'tab-subir' : null"
   [hidden]="tab() !== 'subir'">
 
-<form class="rounded-2xl border border-border bg-card p-5 mb-4 flex flex-col gap-4 text-sm" aria-labelledby="gen-titulo"
-  (submit)="$event.preventDefault(); procesar(fileInput)">
+<section class="rounded-2xl border border-border bg-card p-5 mb-4 flex flex-col gap-4 text-sm" aria-labelledby="gen-titulo">
   <h2 id="gen-titulo" class="font-semibold text-base">Subir facturas de compra</h2>
-  <div class="relative flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border bg-input/40 px-4 py-8 text-center
+  <div class="relative flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border bg-input/40 px-4 py-7 text-center
     hover:border-primary/60 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-foreground"
     [class.opacity-60]="procesando()">
     <ui-icon name="upload" [size]="24" class="text-muted-foreground mb-1" />
     <label for="gen-archivos" class="font-medium">
-      @if (archivos().length) {
-        {{ archivos().length }} {{ archivos().length === 1 ? 'PDF elegido' : 'PDF elegidos' }}
-      } @else {
-        Elige los PDF o arrástralos aquí
-      }
+      {{ total() ? 'Añadir más PDF' : 'Elige los PDF o arrástralos aquí' }}
     </label>
-    <p class="text-muted-foreground" id="gen-limite">
-      @if (archivos().length === 1) { {{ archivos()[0].name }} } @else { Uno o varios PDF, 10 MB como mucho cada uno }
-    </p>
-    <input #fileInput id="gen-archivos" name="archivos" type="file" accept="application/pdf,.pdf" multiple required
+    <p class="text-muted-foreground" id="gen-limite">Uno o varios PDF, 10 MB como mucho cada uno</p>
+    <input #fileInput id="gen-archivos" name="archivos" type="file" accept="application/pdf,.pdf" multiple
       aria-describedby="gen-limite gen-ayuda" [disabled]="procesando()" (change)="elegir(fileInput)"
       class="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
   </div>
@@ -46,37 +39,58 @@
     Un periodo ya facturado o con borrador se omite.
   </p>
   <div class="flex flex-wrap items-center gap-3">
-    <button type="submit" class="btn btn-primary" [disabled]="procesando() || !archivos().length">
-      <ui-icon name="file-plus" [size]="16" />
-      {{ procesando() ? 'Procesando…' : archivos().length > 1 ? 'Generar ' + archivos().length + ' borradores' : 'Generar borrador' }}
+    <button type="button" class="btn btn-primary" [disabled]="procesando() || !enCola()" (click)="procesar()">
+      @if (procesando()) {
+        <ui-icon name="loader" [size]="16" class="animate-spin motion-reduce:animate-none" /> Leyendo facturas…
+      } @else {
+        <ui-icon name="file-plus" [size]="16" />
+        {{ enCola() > 1 ? 'Generar ' + enCola() + ' borradores' : 'Generar borrador' }}
+      }
     </button>
     @if (procesando()) {
-      <label for="gen-progreso" class="sr-only">Facturas procesadas</label>
-      <progress id="gen-progreso" class="w-48 accent-primary" [value]="hechos()" [max]="archivos().length"></progress>
-      <span class="tabular-nums text-muted-foreground">{{ hechos() }} de {{ archivos().length }}</span>
+      <button type="button" class="btn btn-ghost" [disabled]="parar() || !enCola()" (click)="parar.set(true)">
+        {{ parar() ? 'Se parará al acabar esta' : 'Parar después de esta' }}
+      </button>
+    } @else if (total()) {
+      <button type="button" class="btn btn-ghost" (click)="limpiar()">Vaciar lista</button>
     }
   </div>
-</form>
+</section>
 
-<p role="status" class="sr-only">
-  @if (!procesando() && hechos() > 0) { Terminado: {{ creados() }} borradores creados y {{ errores() }} con error. }
-</p>
+<!-- Avisos para lectores de pantalla: cada factura que termina y el final de la tanda -->
+<p role="status" class="sr-only">{{ anuncio() }}</p>
 
-@if (resultados().length) {
+@if (total()) {
   <section class="rounded-2xl border border-border bg-card overflow-hidden" aria-labelledby="gen-res-titulo">
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 pt-4 pb-2">
-      <h2 id="gen-res-titulo" class="font-semibold">Resultado</h2>
-      <span class="text-sm text-muted-foreground tabular-nums">
-        {{ creados() }} {{ creados() === 1 ? 'borrador creado' : 'borradores creados' }}
-        @if (errores()) { · <span class="text-danger-fg">{{ errores() }} con error</span> }
-      </span>
+    <div class="flex flex-col gap-2 px-5 pt-4 pb-3">
+      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 id="gen-res-titulo" class="font-semibold">
+          @if (procesando()) { Leyendo {{ posicion() }} de {{ total() }} }
+          @else if (terminadas() === total()) { Terminado }
+          @else if (terminadas()) { {{ terminadas() }} de {{ total() }} leídas }
+          @else { {{ total() }} {{ total() === 1 ? 'factura en cola' : 'facturas en cola' }} }
+        </h2>
+        <span class="text-sm text-muted-foreground tabular-nums">
+          {{ resumen() }}
+          @if (enCola() && terminadas()) { · {{ enCola() }} en cola }
+        </span>
+        @if (!procesando() && errores()) {
+          <button type="button" class="btn btn-ghost ms-auto" (click)="reintentar()">
+            <ui-icon name="refresh-cw" [size]="16" /> Reintentar {{ errores() === 1 ? 'la que falló' : 'las ' + errores() + ' que fallaron' }}
+          </button>
+        }
+      </div>
+      @if (procesando() || terminadas()) {
+        <progress class="progreso" [value]="terminadas()" [max]="total()" aria-labelledby="gen-res-titulo"></progress>
+      }
     </div>
+
     <div class="vtable-region" tabindex="0" role="region" aria-labelledby="gen-res-titulo" style="--vtable-min: 48rem">
       <table class="vtable">
-        <caption class="sr-only">Resultado por archivo</caption>
+        <caption class="sr-only">Estado de cada factura de compra</caption>
         <colgroup>
           <col style="inline-size: 30%" />
-          <col class="col-estado" style="inline-size: 9.5rem" />
+          <col class="col-estado" style="inline-size: 10rem" />
           <col class="col-texto" />
           <col class="col-acciones" style="inline-size: 9rem" />
         </colgroup>
@@ -89,34 +103,54 @@
           </tr>
         </thead>
         <tbody>
-          @for (r of resultados(); track $index) {
-            <tr>
+          @for (f of filas(); track f.id) {
+            <tr [class.bg-info-soft]="f.estado === 'leyendo'">
               <th scope="row" class="vtable-fix">
-                <span class="cell-clamp2" [title]="r.archivo">{{ r.archivo }}</span>
+                <span class="cell-clamp2" [title]="f.file.name">{{ f.file.name }}</span>
               </th>
               <td data-label="Estado">
-                @if (r.facturaId) {
-                  <app-status-badge tone="success">Borrador creado</app-status-badge>
-                } @else {
-                  <app-status-badge tone="danger">Error</app-status-badge>
-                }
+                <app-status-badge [tone]="estados[f.estado].tone">
+                  @if (f.estado === 'leyendo') { <ui-icon name="loader" [size]="12" class="animate-spin motion-reduce:animate-none" /> }
+                  {{ estados[f.estado].label }}
+                </app-status-badge>
               </td>
               <td data-label="Cliente y CUPS">
-                @if (r.facturaId) {
-                  <span class="cell-clamp2" [title]="r.titular ?? ''">{{ r.titular ?? 'Sin titular' }}</span>
-                  @if (r.cups; as c) {
-                    <span class="cell-sub" [cellTail]="c" [title]="c"></span>
+                @switch (f.estado) {
+                  @case ('cola') { <span class="text-muted-foreground">Esperando su turno</span> }
+                  @case ('leyendo') {
+                    <span class="tabular-nums">{{ segundos(f) }} s</span>
+                    <span class="cell-sub">El OCR suele tardar entre 15 y 30 segundos por factura</span>
                   }
-                } @else {
-                  <span class="text-danger-fg">{{ r.error }}</span>
+                  @case ('creado') {
+                    <span class="cell-clamp2" [title]="f.resultado?.titular ?? ''">{{ f.resultado?.titular ?? 'Sin titular' }}</span>
+                    @if (f.resultado?.cups; as c) { <span class="cell-sub" [cellTail]="c" [title]="c"></span> }
+                  }
+                  @case ('omitida') { <span>{{ f.resultado?.error }}</span> }
+                  @case ('error') { <span class="text-danger-fg">{{ f.resultado?.error }}</span> }
                 }
               </td>
               <td>
-                @if (r.facturaId) {
-                  <div class="cell-actions">
-                    <a [routerLink]="['/vibra/facturas', r.facturaId]" class="underline underline-offset-2">Revisar borrador</a>
-                  </div>
-                }
+                <div class="cell-actions">
+                  @switch (f.estado) {
+                    @case ('creado') {
+                      <a [routerLink]="['/vibra/facturas', f.resultado?.facturaId]" class="underline underline-offset-2">Revisar borrador</a>
+                    }
+                    @case ('error') {
+                      @if (!procesando()) {
+                        <button type="button" class="btn btn-ghost" (click)="reintentar(f)" [attr.aria-label]="'Reintentar ' + f.file.name">
+                          <ui-icon name="refresh-cw" [size]="16" /> Reintentar
+                        </button>
+                      }
+                    }
+                    @case ('cola') {
+                      @if (!procesando()) {
+                        <button type="button" class="btn btn-ghost" (click)="quitar(f)" [attr.aria-label]="'Quitar ' + f.file.name">
+                          <ui-icon name="x" [size]="16" /> Quitar
+                        </button>
+                      }
+                    }
+                  }
+                </div>
               </td>
             </tr>
           }
