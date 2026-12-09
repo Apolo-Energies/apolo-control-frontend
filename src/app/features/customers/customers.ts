@@ -10,14 +10,12 @@ import { LoadingOverlay } from '../../shared/components/loading-overlay/loading-
 import { FormDialog } from '../../shared/components/form-dialog/form-dialog';
 import { Icon } from '../../shared/icons/icon';
 import { CustomerService } from '../../core/services/customer.service';
-import { BranchService } from '../../core/services/branch.service';
-import { GroupService } from '../../core/services/group.service';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { GlobalLoadingService } from '../../core/services/global-loading.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { ScoringService } from '../../core/services/scoring.service';
 import { MasterDataService } from '../../core/services/master-data.service';
-import { ApiErrorResponse, Branch, Customer, Group, Page } from '../../core/models';
+import { ApiErrorResponse, Customer, Page } from '../../core/models';
 import { formatDate, safeText } from '../../shared/utils/format';
 
 @Component({
@@ -38,8 +36,6 @@ import { formatDate, safeText } from '../../shared/utils/format';
 })
 export class Customers {
   private readonly service = inject(CustomerService);
-  private readonly branchService = inject(BranchService);
-  private readonly groupService = inject(GroupService);
   private readonly confirm = inject(ConfirmService);
   private readonly globalLoading = inject(GlobalLoadingService);
   private readonly notify = inject(NotificationService);
@@ -61,8 +57,9 @@ export class Customers {
   protected readonly editing = signal<Customer | null>(null);
   protected readonly submitting = signal(false);
   protected readonly formError = signal<string | null>(null);
-  protected readonly branches = signal<Branch[]>([]);
-  protected readonly groups = signal<Group[]>([]);
+  // Full cached lists: a paged request (first 100) left some customers' branch out of the select.
+  protected readonly branches = computed(() => [...this.masterData.delegaciones()].sort(byName));
+  protected readonly groups = computed(() => [...this.masterData.grupos()].sort(byName));
 
   protected readonly scoringModalOpen = signal(false);
   protected readonly scoringSubmitting = signal(false);
@@ -291,15 +288,8 @@ export class Customers {
   }
 
   private loadSelectsIfNeeded(): void {
-    if (this.branches().length === 0) {
-      this.branchService
-        .list({ size: 100, sort: 'nombre,asc' })
-        .subscribe({ next: (res) => this.branches.set(res.content) });
-    }
-    if (this.groups().length === 0) {
-      this.groupService
-        .list({ size: 100, sort: 'nombre,asc' })
-        .subscribe({ next: (res) => this.groups.set(res.content) });
+    if (this.branches().length === 0 || this.groups().length === 0) {
+      void this.masterData.refresh();
     }
   }
 
@@ -410,6 +400,10 @@ function extractMessage(error: HttpErrorResponse): string {
     return 'No se puede conectar con el servidor';
   }
   return error.message || 'Error al cargar los clientes';
+}
+
+function byName(a: { nombre: string }, b: { nombre: string }): number {
+  return (a.nombre ?? '').localeCompare(b.nombre ?? '', 'es', { sensitivity: 'base' });
 }
 
 function escapeHtml(value: string): string {
