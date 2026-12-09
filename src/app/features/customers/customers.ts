@@ -57,6 +57,8 @@ export class Customers {
   protected readonly size = signal(20);
 
   protected readonly modalOpen = signal(false);
+  /** Customer being edited; null when the dialog creates a new one. */
+  protected readonly editing = signal<Customer | null>(null);
   protected readonly submitting = signal(false);
   protected readonly formError = signal<string | null>(null);
   protected readonly branches = signal<Branch[]>([]);
@@ -133,6 +135,7 @@ export class Customers {
   }
 
   protected openCreate(): void {
+    this.editing.set(null);
     this.formError.set(null);
     this.form.reset({
       nombre: '',
@@ -149,6 +152,24 @@ export class Customers {
     this.modalOpen.set(true);
   }
 
+  protected openEdit(customer: Customer): void {
+    this.editing.set(customer);
+    this.formError.set(null);
+    this.form.reset({
+      nombre: customer.nombre ?? '',
+      nif: customer.nif ?? '',
+      delegacionId: customer.delegacionId ?? '',
+      grupoId: customer.grupoId ?? '',
+      contacto: customer.contacto ?? '',
+      telefono: customer.telefono ?? '',
+      email: customer.email ?? '',
+      comercial: customer.comercial ?? '',
+      activo: customer.activo,
+    });
+    this.loadSelectsIfNeeded();
+    this.modalOpen.set(true);
+  }
+
   protected closeModal(): void {
     this.modalOpen.set(false);
   }
@@ -156,6 +177,11 @@ export class Customers {
   protected submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      return;
+    }
+    const editing = this.editing();
+    if (editing) {
+      this.submitEdit(editing);
       return;
     }
     const value = this.form.getRawValue();
@@ -190,6 +216,50 @@ export class Customers {
           this.formError.set(extractMessage(err));
         },
       });
+  }
+
+  /** Sends only the fields that changed, so the rest are not marked as pending verification. */
+  private submitEdit(customer: Customer): void {
+    const value = this.form.getRawValue();
+    const changes: Record<string, string | boolean | null> = {};
+    const texts = ['nombre', 'nif', 'delegacionId', 'grupoId', 'contacto', 'telefono', 'email', 'comercial'] as const;
+    for (const field of texts) {
+      const next = value[field].trim();
+      if (next !== (customer[field] ?? '').trim()) {
+        changes[field] = next;
+      }
+    }
+    if (value.activo !== customer.activo) {
+      changes['activo'] = value.activo;
+    }
+    if (Object.keys(changes).length === 0) {
+      this.closeModal();
+      return;
+    }
+    this.submitting.set(true);
+    this.formError.set(null);
+    this.globalLoading.start('Guardando cliente', 'Actualizando los datos del cliente.');
+    this.service.patch(customer.id, changes).subscribe({
+      next: (updated: Customer) => {
+        this.submitting.set(false);
+        this.globalLoading.stop();
+        this.masterData.upsertCliente(updated);
+        this.closeModal();
+        this.notify.success(`Cliente "${updated.nombre}" actualizado`);
+        const current = this.result();
+        if (current) {
+          this.result.set({
+            ...current,
+            content: current.content.map((c) => (c.id === updated.id ? { ...updated, scoring: c.scoring } : c)),
+          });
+        }
+      },
+      error: (err: HttpErrorResponse) => {
+        this.submitting.set(false);
+        this.globalLoading.stop();
+        this.formError.set(extractMessage(err));
+      },
+    });
   }
 
   protected async confirmDelete(customer: Customer): Promise<void> {

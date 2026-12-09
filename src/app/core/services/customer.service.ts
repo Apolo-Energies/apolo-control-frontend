@@ -49,7 +49,8 @@ export class CustomerService {
     });
   }
 
-  patch(id: string, body: Record<string, string | null>): Observable<Customer> {
+  /** Partial update: omitted fields are kept, an empty string clears a text field or the branch/group. */
+  patch(id: string, body: Record<string, string | boolean | null>): Observable<Customer> {
     return this.http.patch<Customer>(`${this.baseUrl}/${id}`, body);
   }
 

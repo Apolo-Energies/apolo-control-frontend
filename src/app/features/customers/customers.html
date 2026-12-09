@@ -127,12 +127,21 @@
                   </button>
                 }
               </td>
-              <td class="px-4 py-3 text-right">
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                <button
+                  type="button"
+                  (click)="openEdit(row)"
+                  class="h-8 w-8 inline-flex items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-accent/40"
+                  aria-label="Editar cliente"
+                  title="Editar cliente"
+                >
+                  <ui-icon name="edit" [size]="14" />
+                </button>
                 @if (row.activo) {
                   <button
                     type="button"
                     (click)="confirmDelete(row)"
-                    class="h-8 w-8 inline-flex items-center justify-center rounded-md border border-border text-danger-fg hover:bg-danger/10"
+                    class="ml-1 h-8 w-8 inline-flex items-center justify-center rounded-md border border-border text-danger-fg hover:bg-danger/10"
                     aria-label="Dar de baja"
                     title="Dar de baja"
                   >
@@ -167,13 +176,13 @@
 
 <app-form-dialog
   [open]="modalOpen()"
-  title="Nuevo cliente"
-  subtitle="Registra un nuevo cliente en el sistema"
+  [title]="editing() ? 'Editar cliente' : 'Nuevo cliente'"
+  [subtitle]="editing()?.nombre ?? 'Registra un nuevo cliente en el sistema'"
   icon="users"
   width="560px"
   [saving]="submitting()"
   [canSave]="form.valid"
-  saveLabel="Crear cliente"
+  [saveLabel]="editing() ? 'Guardar cambios' : 'Crear cliente'"
   [errorMessage]="formError()"
   (cancel)="closeModal()"
   (save)="submit()"
@@ -257,6 +266,12 @@
         formControlName="email"
         class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
       />
+      @if (editing()) {
+        <span class="text-xs text-muted-foreground">
+          Es el correo con el que el cliente entra en la app. Si está en EE, la sincronización nocturna lo
+          sustituye por el de EE: corrígelo también allí.
+        </span>
+      }
     </label>
 
     <label class="inline-flex items-center gap-2 text-sm sm:col-span-2">
