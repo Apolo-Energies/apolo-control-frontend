@@ -3,7 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { Page, PageRequest, VibraLiquidacion, VibraLiquidacionFilter, VibraLiquidacionMensual } from '../models';
+import { Page, PageRequest, VibraLiquidacion, VibraLiquidacionFilter, VibraLiquidacionMensual,
+  VibraLiquidacionResumenMes } from '../models';
 import { buildParams } from '../http/http-params.util';
 
 @Injectable({ providedIn: 'root' })
@@ -30,6 +31,12 @@ export class VibraLiquidacionService {
   mensual(clave: string, mes: string): Observable<VibraLiquidacionMensual> {
     return this.http.get<VibraLiquidacionMensual>(`${this.baseUrl}/mensual`, {
       params: buildParams({ clave, mes }),
+    });
+  }
+
+  resumenMensual(clave: string): Observable<VibraLiquidacionResumenMes[]> {
+    return this.http.get<VibraLiquidacionResumenMes[]>(`${this.baseUrl}/mensual/resumen`, {
+      params: buildParams({ clave }),
     });
   }
 

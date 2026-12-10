@@ -16,6 +16,7 @@ import { VibraLiquidacionService } from '../../../core/services/vibra-liquidacio
 import { NotificationService } from '../../../core/services/notification.service';
 import {
   EstadoLiquidacionMensual, VibraColaborador, VibraLiquidacionLinea, VibraLiquidacionMensual,
+  VibraLiquidacionResumenMes,
 } from '../../../core/models';
 import { formatDate, formatEuro, formatMonthLong, hoyIso } from '../../../shared/utils/format';
 import { CellTail } from '../../../shared/components/cell-tail/cell-tail';
@@ -39,6 +40,10 @@ export class VibraLiquidacionMensualView {
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
+  protected readonly meses = signal<VibraLiquidacionResumenMes[]>([]);
+  /** Nombre del colaborador elegido (no espera a que cargue la liquidación). */
+  protected readonly nombreColaborador = signal('');
+  protected readonly mesesError = signal<string | null>(null);
 
   protected clave = '';
   protected mes = hoyMes();
@@ -66,13 +71,52 @@ export class VibraLiquidacionMensualView {
     });
   }
 
+  protected cambiarColaborador(): void {
+    this.nombreColaborador.set(this.colaboradores().find((c) => c.clave === this.clave)?.nombre ?? this.clave);
+    this.meses.set([]);
+    this.recargar();
+  }
+
+  /** Detalle del mes y tabla de meses. */
+  private recargar(): void {
+    this.load();
+    this.loadMeses();
+  }
+
+  /** Abre un mes de la tabla de meses y sube al detalle. */
+  protected verMes(mes: string): void {
+    this.mes = mes;
+    this.load();
+    document.getElementById('lm-filtros')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  private loadMeses(): void {
+    const seq = ++this.mesesSeq;
+    this.mesesError.set(null);
+    if (!this.clave) { this.meses.set([]); return; }
+    this.service.resumenMensual(this.clave).subscribe({
+      next: (m) => { if (seq === this.mesesSeq) this.meses.set(m); },
+      error: (err: HttpErrorResponse) => {
+        if (seq !== this.mesesSeq) return;
+        this.meses.set([]);
+        this.mesesError.set(err.error?.message ?? 'No se pudo cargar el resumen de meses');
+      },
+    });
+  }
+
+  /** Descarta respuestas que llegan tarde: solo pinta la última petición. */
+  private loadSeq = 0;
+  private mesesSeq = 0;
+
   protected load(): void {
+    const seq = ++this.loadSeq;
     if (!this.clave || !this.mes) { this.liq.set(null); return; }
     this.loading.set(true);
     this.error.set(null);
     this.service.mensual(this.clave, this.mes).subscribe({
-      next: (l) => { this.liq.set(l); this.loading.set(false); },
+      next: (l) => { if (seq !== this.loadSeq) return; this.liq.set(l); this.loading.set(false); },
       error: (err: HttpErrorResponse) => {
+        if (seq !== this.loadSeq) return;
         this.liq.set(null);
         this.error.set(err.error?.message ?? 'Error al calcular la liquidación');
         this.loading.set(false);
@@ -81,7 +125,10 @@ export class VibraLiquidacionMensualView {
   }
 
   protected guardar(): void {
-    this.run(this.service.guardarMensual(this.clave, this.mes), 'Liquidación guardada');
+    // Lo que se ve, no lo último elegido (la carga puede ir por detrás)
+    const l = this.liq();
+    if (!l) return;
+    this.run(this.service.guardarMensual(l.clave, l.mes), 'Liquidación guardada');
   }
 
   protected pagar(): void {
@@ -95,8 +142,8 @@ export class VibraLiquidacionMensualView {
     if (!id) return;
     this.busy.set(true);
     this.service.borrarMensual(id).subscribe({
-      next: () => { this.busy.set(false); this.borrarOpen.set(false); this.notify.success('Liquidación borrada'); this.load(); },
-      error: (err: HttpErrorResponse) => { this.busy.set(false); this.borrarOpen.set(false); this.notify.error(err.error?.message ?? 'No se pudo borrar'); this.load(); },
+      next: () => { this.busy.set(false); this.borrarOpen.set(false); this.notify.success('Liquidación borrada'); this.recargar(); },
+      error: (err: HttpErrorResponse) => { this.busy.set(false); this.borrarOpen.set(false); this.notify.error(err.error?.message ?? 'No se pudo borrar'); this.recargar(); },
     });
   }
 
@@ -117,9 +164,9 @@ export class VibraLiquidacionMensualView {
   private run(obs: Observable<VibraLiquidacionMensual>, ok: string, after?: () => void): void {
     this.busy.set(true);
     obs.subscribe({
-      next: (l) => { this.busy.set(false); this.liq.set(l); after?.(); this.notify.success(ok); },
+      next: (l) => { this.busy.set(false); this.liq.set(l); after?.(); this.notify.success(ok); this.loadMeses(); },
       // 409: otro usuario la cambió; se recarga para ver el estado real
-      error: (err: HttpErrorResponse) => { this.busy.set(false); this.notify.error(err.error?.message ?? 'Error'); this.load(); },
+      error: (err: HttpErrorResponse) => { this.busy.set(false); this.notify.error(err.error?.message ?? 'Error'); this.recargar(); },
     });
   }
 
@@ -133,6 +180,10 @@ export class VibraLiquidacionMensualView {
 
   protected estadoLabel(estado: EstadoLiquidacionMensual): string {
     return estado === 'PAGADA' ? 'Pagada' : estado === 'GUARDADA' ? 'Guardada' : 'Borrador';
+  }
+
+  protected pagada(m: VibraLiquidacionResumenMes): boolean {
+    return m.estado === 'PAGADA';
   }
 
   protected readonly eur = formatEuro;
