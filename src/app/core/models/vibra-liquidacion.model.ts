@@ -56,3 +56,15 @@ export interface VibraLiquidacionMensual {
   lineasARevisar: number;
   lineas: VibraLiquidacionLinea[];
 }
+
+/** Un mes del colaborador: guardada (id) o borrador pendiente (id null). */
+export interface VibraLiquidacionResumenMes {
+  id: string | null;
+  /** AAAA-MM */
+  mes: string;
+  estado: EstadoLiquidacionMensual;
+  lineas: number;
+  lineasARevisar: number;
+  totalNeto: number;
+  fechaPago: string | null;
+}

@@ -1,9 +1,9 @@
-<div class="mb-4 flex flex-wrap items-end gap-3">
+<div id="lm-filtros" class="mb-4 flex flex-wrap items-end gap-3 scroll-mt-4">
   <search class="grow">
     <form class="filterbar" (submit)="$event.preventDefault()">
       <div class="filter filter-grow">
         <label for="lm-colab">Colaborador</label>
-        <select id="lm-colab" name="clave" [(ngModel)]="clave" (change)="load()">
+        <select id="lm-colab" name="clave" [(ngModel)]="clave" (change)="cambiarColaborador()">
           <option value="">Elige un colaborador</option>
           @for (c of colaboradores(); track c.clave) {
             <option [value]="c.clave">{{ c.nombre }}{{ c.sinComision ? ' · sin comisión' : '' }}</option>
@@ -142,6 +142,66 @@
       </table>
     </div>
   </div>
+}
+
+@if (clave) {
+  <section class="mt-6" aria-labelledby="lm-meses">
+    <h2 id="lm-meses" class="text-base font-semibold mb-3">Meses de {{ nombreColaborador() }}</h2>
+    @if (mesesError(); as msg) {
+      <div class="rounded-xl border border-danger/40 bg-danger-soft text-danger-fg px-4 py-3" role="alert">{{ msg }}</div>
+    } @else {
+      <div class="rounded-2xl border border-border bg-card overflow-hidden">
+        <div class="vtable-region" tabindex="0" role="region" aria-labelledby="lm-meses-caption" style="--vtable-min: 40rem">
+          <table class="vtable">
+            <caption id="lm-meses-caption" class="sr-only">Meses de {{ nombreColaborador() }} y si están liquidados</caption>
+            <colgroup>
+              <col class="col-periodo" />
+              <col class="col-texto" />
+              <col class="col-corto" />
+              <col class="col-importe" />
+              <col class="col-corto" />
+              <col class="col-fecha" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col" class="vtable-fix">Mes</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="cell-num">Líneas</th>
+                <th scope="col" class="cell-num">Neto</th>
+                <th scope="col">Liquidado</th>
+                <th scope="col">Fecha de pago</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of meses(); track m.mes) {
+                <tr [attr.aria-current]="m.mes === mes ? 'true' : null">
+                  <th scope="row" class="vtable-fix cell-nowrap">
+                    <button type="button" class="text-primary underline underline-offset-2 hover:no-underline text-start" [class.font-semibold]="m.mes === mes" (click)="verMes(m.mes)">
+                      {{ mesLargo(m.mes) }}
+                    </button>
+                  </th>
+                  <td data-label="Estado">
+                    <app-status-badge size="sm" [tone]="estadoTone(m.estado)">{{ estadoLabel(m.estado) }}</app-status-badge>
+                    @if (m.lineasARevisar > 0) {
+                      <div class="cell-badges"><app-status-badge size="sm" tone="warning">{{ m.lineasARevisar }} a revisar</app-status-badge></div>
+                    }
+                  </td>
+                  <td data-label="Líneas" class="cell-num">{{ m.lineas }}</td>
+                  <td data-label="Neto" class="cell-num" [class.text-danger-fg]="m.totalNeto < 0">{{ eur(m.totalNeto) }}</td>
+                  <td data-label="Liquidado">
+                    <app-status-badge size="sm" [tone]="pagada(m) ? 'success' : 'neutral'">{{ pagada(m) ? 'Sí' : 'No' }}</app-status-badge>
+                  </td>
+                  <td data-label="Fecha de pago" class="cell-nowrap tabular-nums">{{ m.fechaPago ? fecha(m.fechaPago) : '' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="6" class="vtable-empty">Sin meses con altas, bajas o renovaciones.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </section>
 }
 
 <app-form-dialog
