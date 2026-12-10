@@ -167,11 +167,26 @@ export class Customers {
     this.modalOpen.set(true);
   }
 
+  /** Editing requires a change. */
+  protected canSaveCliente(): boolean {
+    return !this.submitting() && this.form.valid && (!this.editing() || this.form.dirty);
+  }
+
+  /** Error id only while the field shows it, plus the optional help id. */
+  protected describedBy(field: 'nombre' | 'email', help?: string): string | null {
+    const c = this.form.controls[field];
+    const ids = [c.invalid && (c.touched || c.dirty) ? `cli-${field}-error` : '', help ?? ''].filter(Boolean);
+    return ids.length ? ids.join(' ') : null;
+  }
+
   protected closeModal(): void {
     this.modalOpen.set(false);
   }
 
   protected submit(): void {
+    if (this.submitting()) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

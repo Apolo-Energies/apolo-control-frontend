@@ -132,7 +132,7 @@
                   type="button"
                   (click)="openEdit(row)"
                   class="h-8 w-8 inline-flex items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-accent/40"
-                  aria-label="Editar cliente"
+                  [attr.aria-label]="'Editar ' + row.nombre"
                   title="Editar cliente"
                 >
                   <ui-icon name="edit" [size]="14" />
@@ -142,7 +142,7 @@
                     type="button"
                     (click)="confirmDelete(row)"
                     class="ml-1 h-8 w-8 inline-flex items-center justify-center rounded-md border border-border text-danger-fg hover:bg-danger/10"
-                    aria-label="Dar de baja"
+                    [attr.aria-label]="'Dar de baja a ' + row.nombre"
                     title="Dar de baja"
                   >
                     <ui-icon name="trash" [size]="14" />
@@ -181,107 +181,82 @@
   icon="users"
   width="560px"
   [saving]="submitting()"
-  [canSave]="form.valid"
+  [canSave]="canSaveCliente()"
   [saveLabel]="editing() ? 'Guardar cambios' : 'Crear cliente'"
   [errorMessage]="formError()"
   (cancel)="closeModal()"
   (save)="submit()"
 >
-  <form [formGroup]="form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <label class="flex flex-col gap-1.5 sm:col-span-2">
-      <span class="text-xs font-medium text-foreground/80">Nombre / Razón social</span>
-      <input
-        type="text"
-        formControlName="nombre"
-        class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-      />
-    </label>
+  <form [formGroup]="form" class="vform grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3" (ngSubmit)="submit()" autocomplete="off">
+    <div class="campo sm:col-span-2">
+      <label for="cli-nombre">Nombre o razón social</label>
+      <input id="cli-nombre" type="text" formControlName="nombre" required
+        [attr.aria-describedby]="describedBy('nombre')" />
+      <p id="cli-nombre-error" class="error-msg">Escribe el nombre o la razón social.</p>
+    </div>
 
-    <label class="flex flex-col gap-1.5">
-      <span class="text-xs font-medium text-foreground/80">NIF</span>
-      <input
-        type="text"
-        formControlName="nif"
-        class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 font-mono"
-      />
-    </label>
+    <div class="campo">
+      <label for="cli-nif">NIF</label>
+      <input id="cli-nif" type="text" formControlName="nif" spellcheck="false"
+        class="font-mono" />
+    </div>
 
-    <label class="flex flex-col gap-1.5">
-      <span class="text-xs font-medium text-foreground/80">Comercial</span>
-      <input
-        type="text"
-        formControlName="comercial"
-        class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-      />
-    </label>
+    <div class="campo">
+      <label for="cli-comercial">Comercial</label>
+      <input id="cli-comercial" type="text" formControlName="comercial" />
+    </div>
 
-    <label class="flex flex-col gap-1.5">
-      <span class="text-xs font-medium text-foreground/80">Delegación</span>
-      <select
-        formControlName="delegacionId"
-        class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-      >
-        <option value="">— Sin delegación —</option>
+    <div class="campo">
+      <label for="cli-delegacion">Delegación</label>
+      <select id="cli-delegacion" formControlName="delegacionId">
+        <option value="">Sin delegación</option>
         @for (b of branches(); track b.id) {
           <option [value]="b.id">{{ b.nombre }}</option>
         }
       </select>
-    </label>
+    </div>
 
-    <label class="flex flex-col gap-1.5">
-      <span class="text-xs font-medium text-foreground/80">Grupo</span>
-      <select
-        formControlName="grupoId"
-        class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-      >
-        <option value="">— Sin grupo —</option>
+    <div class="campo">
+      <label for="cli-grupo">Grupo</label>
+      <select id="cli-grupo" formControlName="grupoId">
+        <option value="">Sin grupo</option>
         @for (g of groups(); track g.id) {
           <option [value]="g.id">{{ g.nombre }}</option>
         }
       </select>
-    </label>
+    </div>
 
-    <label class="flex flex-col gap-1.5">
-      <span class="text-xs font-medium text-foreground/80">Contacto</span>
-      <input
-        type="text"
-        formControlName="contacto"
-        class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-      />
-    </label>
+    <div class="campo">
+      <label for="cli-contacto">Persona de contacto</label>
+      <input id="cli-contacto" type="text" formControlName="contacto" />
+    </div>
 
-    <label class="flex flex-col gap-1.5">
-      <span class="text-xs font-medium text-foreground/80">Teléfono</span>
-      <input
-        type="text"
-        formControlName="telefono"
-        class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-      />
-    </label>
+    <div class="campo">
+      <label for="cli-telefono">Teléfono</label>
+      <input id="cli-telefono" type="tel" inputmode="tel" formControlName="telefono"
+        class="tabular-nums" />
+    </div>
 
-    <label class="flex flex-col gap-1.5 sm:col-span-2">
-      <span class="text-xs font-medium text-foreground/80">Email</span>
-      <input
-        type="email"
-        formControlName="email"
-        class="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-      />
+    <div class="campo sm:col-span-2">
+      <label for="cli-email">Email</label>
+      <input id="cli-email" type="email" formControlName="email" spellcheck="false"
+        [attr.aria-describedby]="describedBy('email', editing() ? 'cli-email-ayuda' : undefined)" />
+      <p id="cli-email-error" class="error-msg">El email no es válido: debe ser como nombre&#64;empresa.es.</p>
       @if (editing()) {
-        <span class="text-xs text-muted-foreground">
+        <p id="cli-email-ayuda" class="vfield-help">
           Es el correo con el que el cliente entra en la app. Si está en EE, la sincronización nocturna lo
           sustituye por el de EE: corrígelo también allí.
-        </span>
+        </p>
       }
-    </label>
+    </div>
 
-    <label class="inline-flex items-center gap-2 text-sm sm:col-span-2">
-      <input
-        type="checkbox"
-        formControlName="activo"
-        class="h-4 w-4 rounded border-border accent-primary"
-      />
+    <label class="sm:col-span-2 inline-flex items-center gap-2 text-sm">
+      <input type="checkbox" formControlName="activo" class="size-4" />
       Cliente activo
     </label>
+
+    <!-- Enter en un campo guarda, como el botón del pie -->
+    <button type="submit" hidden [disabled]="!canSaveCliente()"></button>
   </form>
 </app-form-dialog>
 
