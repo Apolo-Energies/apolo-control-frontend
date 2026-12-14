@@ -36,6 +36,14 @@ export interface Customer {
   updatedAt: string;
 }
 
+/** Email that used up its app access codes for the hour: it cannot ask for another until `hasta`. */
+export interface PortalBlock {
+  email: string;
+  /** ISO instant when the block lifts on its own. */
+  hasta: string;
+  envios: number;
+}
+
 export interface CustomerFilter {
   q?: string;
   activeOnly?: boolean;

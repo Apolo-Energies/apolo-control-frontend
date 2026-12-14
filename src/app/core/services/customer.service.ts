@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { Customer, CustomerFilter, CustomerPayload, Page, PageRequest } from '../models';
+import { Customer, CustomerFilter, CustomerPayload, Page, PageRequest, PortalBlock } from '../models';
 import { buildParams } from '../http/http-params.util';
 
 @Injectable({ providedIn: 'root' })
@@ -52,6 +52,16 @@ export class CustomerService {
   /** Partial update: omitted fields are kept, an empty string clears a text field or the branch/group. */
   patch(id: string, body: Record<string, string | boolean | null>): Observable<Customer> {
     return this.http.patch<Customer>(`${this.baseUrl}/${id}`, body);
+  }
+
+  /** Emails blocked from asking for app access codes (hourly limit). */
+  portalBlocks(): Observable<PortalBlock[]> {
+    return this.http.get<PortalBlock[]>(`${this.baseUrl}/acceso-app/bloqueos`);
+  }
+
+  /** Lifts the block: the customer can ask for a new code right away. */
+  unblockPortal(email: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/acceso-app/desbloquear`, { email });
   }
 
   exportCsv(filter: CustomerFilter = {}): Observable<Blob> {

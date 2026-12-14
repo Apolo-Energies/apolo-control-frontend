@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 
@@ -15,7 +15,7 @@ import { GlobalLoadingService } from '../../core/services/global-loading.service
 import { NotificationService } from '../../core/services/notification.service';
 import { ScoringService } from '../../core/services/scoring.service';
 import { MasterDataService } from '../../core/services/master-data.service';
-import { ApiErrorResponse, Customer, Page } from '../../core/models';
+import { ApiErrorResponse, Customer, Page, PortalBlock } from '../../core/models';
 import { formatDate, safeText } from '../../shared/utils/format';
 
 @Component({
@@ -91,11 +91,85 @@ export class Customers {
 
   private debounce: ReturnType<typeof setTimeout> | null = null;
 
+  /** App sign-in blocks (too many codes in an hour). They lift on their own at `hasta`. */
+  private readonly portalBlocks = signal<PortalBlock[]>([]);
+  private readonly now = signal(Date.now());
+  protected readonly activeBlocks = computed(() =>
+    this.portalBlocks().filter((b) => Date.parse(b.hasta) > this.now()),
+  );
+  private readonly blockByEmail = computed(
+    () => new Map(this.activeBlocks().map((b) => [b.email.trim().toLowerCase(), b])),
+  );
+  protected readonly unblocking = signal<ReadonlySet<string>>(new Set());
+
   constructor() {
+    this.reload(0);
+    // Hides blocks as they expire without reloading the page.
+    const tick = setInterval(() => this.now.set(Date.now()), 30_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(tick));
+  }
+
+  protected blockFor(email: string | null): PortalBlock | undefined {
+    return email ? this.blockByEmail().get(email.trim().toLowerCase()) : undefined;
+  }
+
+  protected blockUntil(block: PortalBlock): string {
+    return new Date(block.hasta).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  private loadPortalBlocks(): void {
+    // Optional information: the list still works if this fails.
+    this.service.portalBlocks().subscribe({
+      next: (blocks) => {
+        this.now.set(Date.now());
+        this.portalBlocks.set(blocks);
+      },
+      error: () => this.portalBlocks.set([]),
+    });
+  }
+
+  protected showCustomersOf(email: string): void {
+    this.search = email;
     this.reload(0);
   }
 
+  protected async unblockPortal(block: PortalBlock): Promise<void> {
+    const ok = await this.confirm.ask({
+      header: 'Desbloquear acceso a la app',
+      message:
+        `<b>${escapeHtml(block.email)}</b> ha pedido ${block.envios} códigos en la última hora y no puede pedir más ` +
+        `hasta las ${this.blockUntil(block)}. Si lo desbloqueas, podrá pedir un código nuevo ahora mismo. ¿Continuar?`,
+      acceptLabel: 'Sí, desbloquear',
+      rejectLabel: 'Cancelar',
+    });
+    if (!ok) {
+      return;
+    }
+    const key = block.email.trim().toLowerCase();
+    this.unblocking.update((s) => new Set(s).add(key));
+    const done = () =>
+      this.unblocking.update((s) => {
+        const next = new Set(s);
+        next.delete(key);
+        return next;
+      });
+    this.service.unblockPortal(block.email).subscribe({
+      next: () => {
+        done();
+        this.portalBlocks.update((list) => list.filter((b) => b.email.trim().toLowerCase() !== key));
+        this.notify.success(`${block.email} ya puede pedir un código nuevo`);
+      },
+      error: (err: HttpErrorResponse) => {
+        done();
+        // 404: it was no longer blocked (expired meanwhile); refresh to show the real state.
+        this.notify.error(extractMessage(err));
+        this.loadPortalBlocks();
+      },
+    });
+  }
+
   protected reload(page: number): void {
+    this.loadPortalBlocks();
     this.page.set(page);
     this.loading.set(true);
     this.errorMessage.set(null);

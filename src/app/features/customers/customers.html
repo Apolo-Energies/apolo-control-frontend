@@ -43,6 +43,33 @@
   </div>
 }
 
+@if (activeBlocks().length) {
+  <section class="rounded-xl border border-warning/30 bg-warning-soft p-3 mb-4 text-sm" aria-labelledby="bloqueos-app-titulo">
+    <p id="bloqueos-app-titulo" class="font-semibold text-warning-fg flex items-center gap-2">
+      <ui-icon name="clock" [size]="15" />
+      Acceso a la app bloqueado temporalmente
+    </p>
+    <p class="text-xs text-muted-foreground mt-0.5 mb-2">
+      Han pedido el máximo de códigos en una hora. Se desbloquean solos a la hora indicada.
+    </p>
+    <ul class="flex flex-col gap-1.5">
+      @for (b of activeBlocks(); track b.email) {
+        <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <button type="button" (click)="showCustomersOf(b.email)"
+            class="font-medium text-foreground underline-offset-2 hover:underline"
+            [title]="'Ver los clientes con ' + b.email">{{ b.email }}</button>
+          <span class="text-xs text-muted-foreground">hasta las {{ blockUntil(b) }}</span>
+          <button type="button" (click)="unblockPortal(b)" [disabled]="unblocking().has(b.email.trim().toLowerCase())"
+            class="h-7 px-2.5 inline-flex items-center gap-1.5 rounded-md border border-border bg-background text-xs font-semibold hover:bg-muted disabled:opacity-60">
+            <ui-icon name="refresh-cw" [size]="12" />
+            Desbloquear
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
 @if (loading() && rows().length === 0) {
   <app-table-skeleton [cols]="9" [rows]="8" />
 } @else {
@@ -70,6 +97,17 @@
                 <p class="font-medium text-foreground">{{ row.nombre }}</p>
                 @if (row.email) {
                   <p class="text-xs text-muted-foreground">{{ row.email }}</p>
+                  @if (blockFor(row.email); as b) {
+                    <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                      <app-status-badge tone="warning" size="sm">App bloqueada hasta las {{ blockUntil(b) }}</app-status-badge>
+                      <button type="button" (click)="unblockPortal(b)" [disabled]="unblocking().has(b.email.trim().toLowerCase())"
+                        class="h-6 px-2 inline-flex items-center gap-1 rounded border border-border text-xs font-medium text-foreground hover:bg-accent/40 disabled:opacity-60"
+                        [attr.aria-label]="'Desbloquear acceso a la app de ' + row.email">
+                        <ui-icon name="refresh-cw" [size]="11" />
+                        Desbloquear
+                      </button>
+                    </div>
+                  }
                 }
               </td>
               <td class="px-4 py-3 font-mono text-xs text-foreground/80">
