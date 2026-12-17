@@ -751,6 +751,17 @@
     z-index: 1;
   }
   .vtable thead .vtable-fix { z-index: 3; }
+  /* Selección de filas (edición masiva de altas) */
+  .vtable .sel-check {
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex: none;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+  .vtable tbody > tr.is-selected > * {
+    background-color: color-mix(in srgb, var(--color-primary) 8%, var(--color-card));
+  }
   .vtable .vtable-empty {
     padding-block: 4rem;
     text-align: center;

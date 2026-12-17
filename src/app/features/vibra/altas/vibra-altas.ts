@@ -35,9 +35,11 @@ import {
   VibraTarifa,
   ZonaServicioVibra,
   TARIFAS_ACCESO,
+  EDICION_MASIVA_MAX,
 } from '../../../core/models';
 import { fechaProximaDotClass, formatDate, formatDateTime } from '../../../shared/utils/format';
 import { mensajeError } from '../../../shared/utils/http-error';
+import { VibraAltasEdicionMasiva } from './vibra-altas-edicion-masiva';
 import { estadoAltaLabel, estadoAltaTone } from './vibra-alta-ui';
 import { CellTail } from '../../../shared/components/cell-tail/cell-tail';
 import { ariaSort } from '../../../shared/utils/sort';
@@ -91,6 +93,7 @@ interface MenusFila { acciones: ActionsMenuItem[]; estados: ActionsMenuItem[]; c
   imports: [
     FormsModule, ReactiveFormsModule, NgTemplateOutlet, RouterLink,
     PageHeader, FormDialog, ConfirmDialog, StatusBadge, Pagination, TableSkeleton, Icon, ActionsMenu, CellTail,
+    VibraAltasEdicionMasiva,
   ],
   templateUrl: './vibra-altas.html',
 })
@@ -230,6 +233,74 @@ export class VibraAltas {
   protected readonly rotacionRunning = signal(false);
   protected readonly kilowySyncing = signal(false);
   protected readonly puedeAdministrar = computed(() => this.auth.hasRole('admin', 'operaciones'));
+
+  // ── Edición masiva (spec 018): selección que se mantiene al paginar y filtrar ──
+  protected readonly seleccion = signal<ReadonlySet<string>>(new Set());
+  protected readonly seleccionIds = computed(() => [...this.seleccion()]);
+  protected readonly edicionMasivaOpen = signal(false);
+  protected readonly marcandoFiltro = signal(false);
+  protected readonly paginaMarcada = computed(() => {
+    const rows = this.rows();
+    const n = rows.filter((r) => this.seleccion().has(r.id)).length;
+    return n === 0 ? 'ninguna' : n === rows.length ? 'todas' : 'algunas';
+  });
+
+  protected marcar(id: string, marcada: boolean): void {
+    this.seleccion.update((s) => {
+      const n = new Set(s);
+      if (marcada) n.add(id); else n.delete(id);
+      return n;
+    });
+  }
+
+  protected marcarPagina(marcada: boolean): void {
+    this.seleccion.update((s) => {
+      const n = new Set(s);
+      for (const r of this.rows()) { if (marcada) n.add(r.id); else n.delete(r.id); }
+      return n;
+    });
+  }
+
+  /** Todas las del filtro actual (mismos filtros que el listado), hasta el máximo. */
+  protected marcarFiltro(): void {
+    this.marcandoFiltro.set(true);
+    this.service.list(this.currentFilter(), { page: 0, size: EDICION_MASIVA_MAX }).subscribe({
+      next: (p) => {
+        this.marcandoFiltro.set(false);
+        if (p.totalElements > EDICION_MASIVA_MAX) {
+          this.notify.error(`Hay ${p.totalElements} altas con este filtro; el máximo para editar a la vez es ${EDICION_MASIVA_MAX}`);
+          return;
+        }
+        this.seleccion.update((s) => new Set([...s, ...p.content.map((r) => r.id)]));
+      },
+      error: (err: HttpErrorResponse) => {
+        this.marcandoFiltro.set(false);
+        this.notify.error(mensajeError(err, 'No se pudieron marcar las altas del filtro'));
+      },
+    });
+  }
+
+  protected quitarSeleccion(): void { this.seleccion.set(new Set()); }
+
+  protected desmarcar(ids: string[]): void {
+    const fuera = new Set(ids);
+    this.seleccion.update((s) => new Set([...s].filter((id) => !fuera.has(id))));
+  }
+
+  protected abrirEdicionMasiva(): void {
+    if (this.seleccion().size > EDICION_MASIVA_MAX) {
+      this.notify.error(`Como máximo ${EDICION_MASIVA_MAX} altas a la vez`);
+      return;
+    }
+    this.edicionMasivaOpen.set(true);
+  }
+
+  protected edicionMasivaAplicada(n: number): void {
+    this.edicionMasivaOpen.set(false);
+    this.quitarSeleccion();
+    this.notify.success(n === 1 ? '1 alta actualizada' : `${n} altas actualizadas`);
+    this.load();
+  }
   protected nuevaComercializadora = '';
 
   // Contrato: productos, PDF y envío

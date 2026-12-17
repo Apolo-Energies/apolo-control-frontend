@@ -128,6 +128,23 @@
   </button>
 </ng-template>
 
+@if (puedeAdministrar() && seleccion().size) {
+  <div role="status" class="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-primary/40 bg-primary/5 px-4 py-2 text-sm">
+    <span><strong class="tabular-nums">{{ seleccion().size }}</strong> {{ seleccion().size === 1 ? 'alta marcada' : 'altas marcadas' }}</span>
+    @if (total() > seleccion().size) {
+      <button type="button" class="btn btn-ghost" [disabled]="marcandoFiltro()" (click)="marcarFiltro()">
+        Marcar las {{ total() }} del filtro
+      </button>
+    }
+    <button type="button" class="btn btn-ghost" (click)="quitarSeleccion()">
+      <ui-icon name="x" [size]="16" /> Quitar selección
+    </button>
+    <button type="button" class="btn btn-primary ms-auto" (click)="abrirEdicionMasiva()">
+      <ui-icon name="edit" [size]="16" /> Editar seleccionadas ({{ seleccion().size }})
+    </button>
+  </div>
+}
+
 @if (loading() && !result()) {
   <app-table-skeleton [cols]="8" [rows]="8" />
 } @else {
@@ -151,7 +168,14 @@
         <thead>
           <tr>
             <th scope="col" class="vtable-fix" [attr.aria-sort]="ariaSort('titular')">
-              <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'titular', label: 'Titular' }" />
+              <span class="flex items-center gap-2">
+                @if (puedeAdministrar() && rows().length) {
+                  <input type="checkbox" class="sel-check" aria-label="Marcar todas las altas de esta página"
+                    [checked]="paginaMarcada() === 'todas'" [indeterminate]="paginaMarcada() === 'algunas'"
+                    (change)="marcarPagina($any($event.target).checked)" />
+                }
+                <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'titular', label: 'Titular' }" />
+              </span>
             </th>
             <th scope="col" [attr.aria-sort]="ariaSort('cups')">
               <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'cups', label: 'CUPS' }" />
@@ -247,11 +271,19 @@
         <tbody>
           @for (r of rows(); track r.id) {
             @let m = menus().get(r.id)!;
-            <tr>
+            <tr [class.is-selected]="seleccion().has(r.id)">
               <th scope="row" class="vtable-fix">
-                <button type="button" class="cell-clamp2 text-start font-medium hover:underline underline-offset-2"
-                  [title]="r.titular ?? ''" (click)="verDetalle(r.id)">{{ r.titular ?? 'Sin titular' }}</button>
-                @if (r.nifCif && puedeAdministrar()) { <span class="cell-sub tabular-nums">{{ r.nifCif }}</span> }
+                <span class="flex items-start gap-2">
+                  @if (puedeAdministrar()) {
+                    <input type="checkbox" class="sel-check mt-0.5" [attr.aria-label]="'Marcar ' + (r.titular ?? 'alta sin titular') + (r.cups ? ' · ' + r.cups : '')"
+                      [checked]="seleccion().has(r.id)" (change)="marcar(r.id, $any($event.target).checked)" />
+                  }
+                  <span class="min-w-0">
+                    <button type="button" class="cell-clamp2 text-start font-medium hover:underline underline-offset-2"
+                      [title]="r.titular ?? ''" (click)="verDetalle(r.id)">{{ r.titular ?? 'Sin titular' }}</button>
+                    @if (r.nifCif && puedeAdministrar()) { <span class="cell-sub tabular-nums">{{ r.nifCif }}</span> }
+                  </span>
+                </span>
               </th>
               <td data-label="CUPS">
                 @if (r.cups; as c) {
@@ -869,3 +901,13 @@
     </div>
   }
 </app-form-dialog>
+
+@if (puedeAdministrar()) {
+  <app-vibra-altas-edicion-masiva
+    [open]="edicionMasivaOpen()"
+    [ids]="seleccionIds()"
+    [tarifas]="tarifas()"
+    (cerrar)="edicionMasivaOpen.set(false)"
+    (quitar)="desmarcar($event)"
+    (aplicado)="edicionMasivaAplicada($event)" />
+}
