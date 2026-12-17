@@ -18,6 +18,9 @@ import {
   RotacionSemestralResponse,
   VibraAlta,
   VibraAltaFilter,
+  EdicionMasivaPayload,
+  EdicionMasivaRevision,
+  EdicionMasivaResultado,
   VibraAltaPayload,
   VibraAltaPreciosPayload,
   VibraImportResult,
@@ -33,6 +36,14 @@ export class VibraAltaService {
     return this.http.get<Page<VibraAlta>>(this.baseUrl, {
       params: buildParams({ ...filter, ...page }),
     });
+  }
+
+  revisarEdicionMasiva(payload: EdicionMasivaPayload): Observable<EdicionMasivaRevision> {
+    return this.http.post<EdicionMasivaRevision>(`${this.baseUrl}/edicion-masiva/revision`, payload);
+  }
+
+  aplicarEdicionMasiva(payload: EdicionMasivaPayload): Observable<EdicionMasivaResultado> {
+    return this.http.post<EdicionMasivaResultado>(`${this.baseUrl}/edicion-masiva`, payload);
   }
 
   tramitacion(): Observable<VibraAlta[]> {

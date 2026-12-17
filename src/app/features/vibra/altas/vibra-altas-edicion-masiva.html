@@ -1,0 +1,140 @@
+<app-form-dialog
+  [open]="open()"
+  [title]="paso() === 'form' ? 'Editar altas seleccionadas' : 'Revisa los cambios'"
+  [subtitle]="ids().length + (ids().length === 1 ? ' alta marcada' : ' altas marcadas')"
+  icon="check-square"
+  width="920px"
+  [saving]="busy()"
+  [canSave]="canSave()"
+  [saveLabel]="saveLabel()"
+  [cancelLabel]="paso() === 'form' ? 'Cancelar' : 'Volver'"
+  [errorMessage]="error()"
+  (cancel)="onCancel()"
+  (save)="onSave()">
+  @if (paso() === 'form') {
+    <form class="vform space-y-4 py-1 text-sm" (submit)="$event.preventDefault()">
+      <p class="text-muted-foreground">
+        Solo cambia lo que rellenes; lo que dejes vacío se queda como está en cada alta. Antes de guardar verás qué cambia en cada una.
+      </p>
+      <fieldset>
+        <legend>Compañía y producto</legend>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="campo">
+            <label for="em-comercializadora">Comercializadora</label>
+            <select id="em-comercializadora" name="comercializadora" [ngModel]="campos().comercializadora" (ngModelChange)="set('comercializadora', $event)">
+              <option value="">No cambiar</option>
+              @for (c of comercializadoras; track c) { <option [value]="c">{{ c }}</option> }
+            </select>
+          </div>
+          <div class="campo">
+            <label for="em-producto">Producto</label>
+            <select id="em-producto" name="tarifaId" [ngModel]="campos().tarifaId" (ngModelChange)="set('tarifaId', $event)">
+              <option value="">No cambiar</option>
+              @for (t of tarifasActivas(); track t.id) { <option [value]="t.id">{{ t.nombre }} ({{ t.tipo }})</option> }
+            </select>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Estado y comercial</legend>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="campo">
+            <label for="em-estado">Estado</label>
+            <select id="em-estado" name="estado" [ngModel]="campos().estado" (ngModelChange)="set('estado', $event)">
+              <option value="">No cambiar</option>
+              @for (e of estados; track e) { <option [value]="e">{{ estadoLabel[e] }}</option> }
+            </select>
+          </div>
+          <div class="campo">
+            <label for="em-comercial">Comercial</label>
+            <input id="em-comercial" name="colaborador" list="em-comerciales" autocomplete="off" maxlength="100" placeholder="No cambiar"
+                   [ngModel]="campos().colaborador" (ngModelChange)="set('colaborador', $event)" />
+            <datalist id="em-comerciales">
+              @for (c of colaboradores(); track c) { <option [value]="c"></option> }
+            </datalist>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Fechas</legend>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          @for (f of fechas; track f) {
+            <div class="campo">
+              <label [for]="'em-' + f">{{ campoLabel[f] }}</label>
+              <input [id]="'em-' + f" type="date" [name]="f" [ngModel]="campos()[f]" (ngModelChange)="set(f, $event ?? '')" />
+            </div>
+          }
+        </div>
+        <p class="vfield-help mt-2">
+          Con ENDESA y una activación, la fecha de cambio de comercializadora se calcula sola si el alta no la tiene.
+        </p>
+      </fieldset>
+    </form>
+  } @else if (revision(); as r) {
+    <div class="space-y-3 py-1 text-sm">
+      <p role="status" class="flex flex-wrap items-center gap-x-2">
+        <strong class="tabular-nums">{{ r.totalConCambios }}</strong> de {{ r.altas.length }} altas cambian.
+        @if (r.bloqueos > 0) {
+          <span class="text-danger-fg"><strong class="tabular-nums">{{ r.bloqueos }}</strong> no se pueden cambiar.</span>
+          <button type="button" class="btn btn-ghost" [disabled]="busy()" (click)="quitarBloqueadas()">Quitar las bloqueadas y revisar</button>
+        }
+      </p>
+      <div class="rounded-xl border border-border overflow-hidden">
+        <div class="vtable-region" tabindex="0" role="region" aria-labelledby="em-rev-caption" style="--vtable-min: 44rem; max-block-size: min(26rem, 55vh)">
+          <table class="vtable">
+            <caption id="em-rev-caption" class="sr-only">Cambios por alta</caption>
+            <colgroup>
+              <col style="inline-size: 13rem" />
+              <col />
+              <col style="inline-size: 16rem" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col" class="vtable-fix">Alta</th>
+                <th scope="col">Cambios</th>
+                <th scope="col">Avisos</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of filasRevision(); track a.id) {
+                <tr>
+                  <th scope="row" class="vtable-fix">
+                    <span class="cell-clamp2 font-medium" [title]="a.titular ?? ''">{{ a.titular ?? 'Sin titular' }}</span>
+                    @if (a.cups) { <span class="cell-sub tabular-nums">…{{ a.cups.slice(-8) }}</span> }
+                  </th>
+                  <td data-label="Cambios">
+                    @if (a.cambios.length) {
+                      <ul class="space-y-0.5">
+                        @for (c of a.cambios; track c.campo) {
+                          <li class="flex flex-wrap items-baseline gap-x-1.5">
+                            <span class="text-muted-foreground">{{ campoLabel[c.campo] }}:</span>
+                            <span class="line-through decoration-muted-foreground/60">{{ valor(c, c.antes) }}</span>
+                            <span aria-hidden="true">→</span><span class="sr-only">pasa a</span>
+                            <strong>{{ valor(c, c.despues) }}</strong>
+                          </li>
+                        }
+                      </ul>
+                    } @else {
+                      <span class="text-muted-foreground">Sin cambios</span>
+                    }
+                  </td>
+                  <td data-label="Avisos">
+                    <ul class="space-y-1">
+                      @for (b of a.bloqueos; track b) {
+                        <li class="flex gap-1.5 text-danger-fg"><ui-icon name="x" [size]="14" class="mt-0.5 shrink-0" aria-hidden="true" /><span>{{ b }}</span></li>
+                      }
+                      @for (v of a.avisos; track v) {
+                        <li class="flex gap-1.5 text-warning-fg"><ui-icon name="alert-triangle" [size]="14" class="mt-0.5 shrink-0" aria-hidden="true" /><span>{{ v }}</span></li>
+                      }
+                    </ul>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="text-muted-foreground">Se guardan todas o ninguna. Si alguien cambia una de estas altas antes de aplicar, tendrás que revisar de nuevo.</p>
+    </div>
+  }
+</app-form-dialog>

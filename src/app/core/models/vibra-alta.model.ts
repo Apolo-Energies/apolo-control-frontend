@@ -238,3 +238,54 @@ export interface VibraAltaFilter {
 
 /** Tarifas de acceso (las de Kilowy). */
 export const TARIFAS_ACCESO = ['2.0TD', '3.0TD', '3.0TDVE', '6.1TD', '6.1TDVE', '6.2TD', '6.2TDVE', '6.3TD', '6.4TD'] as const;
+
+/** Edición masiva (spec 018): valores a poner en todas las altas marcadas; lo que no viene no cambia. */
+export interface CambiosAltaMasivos {
+  comercializadora?: string;
+  tarifaId?: string;
+  estado?: string;
+  colaborador?: string;
+  fechaFirma?: string;
+  fechaActivacionContrato?: string;
+  fechaCambioComercializadora?: string;
+  fechaRenovacion?: string;
+  fechaTramitacion?: string;
+  fechaBaja?: string;
+}
+
+/** Mismo cuerpo para revisar y aplicar; al aplicar, updatedAt es el visto en la revisión. */
+export interface EdicionMasivaPayload {
+  cambios: CambiosAltaMasivos;
+  altas: { id: string; updatedAt?: string | null }[];
+}
+
+export interface EdicionMasivaCambio { campo: keyof CambiosAltaMasivos; antes: string | null; despues: string | null }
+
+export interface EdicionMasivaAlta {
+  id: string;
+  titular: string | null;
+  cups: string | null;
+  updatedAt: string;
+  cambios: EdicionMasivaCambio[];
+  avisos: string[];
+  bloqueos: string[];
+}
+
+export interface EdicionMasivaRevision { altas: EdicionMasivaAlta[]; totalConCambios: number; bloqueos: number }
+export interface EdicionMasivaResultado { actualizadas: number }
+
+export const CAMPO_EDICION_MASIVA_LABEL: Record<keyof CambiosAltaMasivos, string> = {
+  comercializadora: 'Comercializadora',
+  tarifaId: 'Producto',
+  estado: 'Estado',
+  colaborador: 'Comercial',
+  fechaFirma: 'Firma',
+  fechaActivacionContrato: 'Activación',
+  fechaCambioComercializadora: 'Cambio de comercializadora',
+  fechaRenovacion: 'Renovación',
+  fechaTramitacion: 'Tramitación (envío doc.)',
+  fechaBaja: 'Baja',
+};
+
+/** Máximo de altas por edición masiva (igual que el backend). */
+export const EDICION_MASIVA_MAX = 200;
