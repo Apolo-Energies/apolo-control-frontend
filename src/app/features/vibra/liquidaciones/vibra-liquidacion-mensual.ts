@@ -44,6 +44,7 @@ export class VibraLiquidacionMensualView {
   /** Nombre del colaborador elegido (no espera a que cargue la liquidación). */
   protected readonly nombreColaborador = signal('');
   protected readonly mesesError = signal<string | null>(null);
+  protected readonly mesesLoading = signal(false);
 
   protected clave = '';
   protected mes = hoyMes();
@@ -83,22 +84,23 @@ export class VibraLiquidacionMensualView {
     this.loadMeses();
   }
 
-  /** Abre un mes de la tabla de meses y sube al detalle. */
+  /** Abre un mes de la tabla de meses. */
   protected verMes(mes: string): void {
     this.mes = mes;
     this.load();
-    document.getElementById('lm-filtros')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   private loadMeses(): void {
     const seq = ++this.mesesSeq;
     this.mesesError.set(null);
-    if (!this.clave) { this.meses.set([]); return; }
+    if (!this.clave) { this.meses.set([]); this.mesesLoading.set(false); return; }
+    this.mesesLoading.set(true);
     this.service.resumenMensual(this.clave).subscribe({
-      next: (m) => { if (seq === this.mesesSeq) this.meses.set(m); },
+      next: (m) => { if (seq === this.mesesSeq) { this.meses.set(m); this.mesesLoading.set(false); } },
       error: (err: HttpErrorResponse) => {
         if (seq !== this.mesesSeq) return;
         this.meses.set([]);
+        this.mesesLoading.set(false);
         this.mesesError.set(err.error?.message ?? 'No se pudo cargar el resumen de meses');
       },
     });
