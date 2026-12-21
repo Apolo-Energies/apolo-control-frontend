@@ -76,6 +76,10 @@ export interface VibraAlta {
   gestionado: boolean;
   liquidado: string | null;
   liquidacionColaborador: string | null;
+  /** Liquidado: línea ALTA en una liquidación PAGADA o «Pagado» manual (listado y detalle). */
+  pagadoColaborador?: boolean | null;
+  /** Fecha de pago al colaborador; null en el «Pagado» manual. */
+  fechaPagoColaborador?: string | null;
   comisionComercializadora: number | null;
   historialLiquidaciones: string | null;
   comentarios: string | null;
@@ -234,6 +238,8 @@ export interface VibraAltaFilter {
   fechaHasta?: string;
   /** Solo los contratos de un lote. */
   loteId?: string;
+  /** Liquidado al colaborador (mismo criterio que pagadoColaborador). */
+  pagadoColaborador?: boolean;
 }
 
 /** Tarifas de acceso (las de Kilowy). */

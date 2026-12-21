@@ -46,7 +46,7 @@ import { ariaSort } from '../../../shared/utils/sort';
 
 /** Columnas que se pueden mostrar u ocultar (las demás van siempre). */
 type ColumnaOpcional = 'direccion' | 'poblacion' | 'provincia' | 'potencia' | 'fechaFirma' | 'fechaCambio'
-  | 'fechaRenovacion' | 'fechaActivacion' | 'fechaBaja' | 'comision' | 'consumo' | 'liquidado' | 'historial' | 'comentarios';
+  | 'fechaRenovacion' | 'fechaActivacion' | 'fechaBaja' | 'comision' | 'consumo' | 'liquidado' | 'pagado' | 'historial' | 'comentarios';
 
 /** ancho en rem: suma al mínimo de la tabla para el scroll interno. */
 const COLUMNAS_OPCIONALES: { id: ColumnaOpcional; label: string; ancho: number }[] = [
@@ -62,6 +62,7 @@ const COLUMNAS_OPCIONALES: { id: ColumnaOpcional; label: string; ancho: number }
   { id: 'comision', label: 'Comisión comer.', ancho: 7 },
   { id: 'consumo', label: 'Consumo', ancho: 7 },
   { id: 'liquidado', label: 'Liq. Energaze', ancho: 7 },
+  { id: 'pagado', label: 'Liquidado', ancho: 7 },
   { id: 'historial', label: 'Historial liquidación', ancho: 12 },
   { id: 'comentarios', label: 'Comentarios', ancho: 14 },
 ];
@@ -69,19 +70,32 @@ const COLUMNAS_OPCIONALES: { id: ColumnaOpcional; label: string; ancho: number }
 /** Columnas que siempre se ven y su ancho mínimo total (rem): deben cuadrar con la plantilla. */
 const COLUMNAS_FIJAS = 8;
 const ANCHO_BASE = 65;
-const COLUMNAS_KEY = 'vibra-altas-columnas-v3';
+const COLUMNAS_KEY = 'vibra-altas-columnas-v4';
+/** Elección anterior a «Liquidado»: se migra a v4 añadiéndola. */
+const COLUMNAS_KEY_V3 = 'vibra-altas-columnas-v3';
 /** Visibles hasta que el usuario elija las suyas. */
-const COLUMNAS_POR_DEFECTO: ColumnaOpcional[] = ['fechaActivacion', 'fechaCambio', 'fechaRenovacion'];
+const COLUMNAS_POR_DEFECTO: ColumnaOpcional[] = ['fechaActivacion', 'fechaCambio', 'fechaRenovacion', 'pagado'];
 
 function leerColumnas(): Set<ColumnaOpcional> {
   try {
-    const guardadas = localStorage.getItem(COLUMNAS_KEY);
+    const guardadas = localStorage.getItem(COLUMNAS_KEY) ?? migrarColumnasV3();
     if (guardadas === null) return new Set(COLUMNAS_POR_DEFECTO);
     const v = JSON.parse(guardadas);
     return new Set(Array.isArray(v) ? v.filter((x) => COLUMNAS_OPCIONALES.some((c) => c.id === x)) : []);
   } catch {
     return new Set(COLUMNAS_POR_DEFECTO);
   }
+}
+
+/** Pasa la elección v3 a v4 con «Liquidado» y borra v3. null si no hay v3. */
+function migrarColumnasV3(): string | null {
+  const v3 = localStorage.getItem(COLUMNAS_KEY_V3);
+  if (v3 === null) return null;
+  const anteriores: unknown = JSON.parse(v3);
+  const v4 = JSON.stringify([...(Array.isArray(anteriores) ? anteriores : []), 'pagado']);
+  localStorage.setItem(COLUMNAS_KEY, v4);
+  localStorage.removeItem(COLUMNAS_KEY_V3);
+  return v4;
 }
 
 /** Menús de una fila. */
@@ -119,6 +133,7 @@ export class VibraAltas {
   protected colaboradorFilter = '';
   protected comercializadoraFilter = '';
   protected tramitadoFilter: '' | 'si' | 'no' = '';
+  protected pagadoFilter: '' | 'si' | 'no' = '';
   protected fechaDesdeFilter = '';
   protected fechaHastaFilter = '';
 
@@ -423,6 +438,7 @@ export class VibraAltas {
     this.colaboradorFilter = '';
     this.comercializadoraFilter = '';
     this.tramitadoFilter = '';
+    this.pagadoFilter = '';
     this.fechaDesdeFilter = '';
     this.fechaHastaFilter = '';
     this.applyFilters();
@@ -463,6 +479,7 @@ export class VibraAltas {
       colaborador: this.colaboradorFilter || undefined,
       comercializadora: this.comercializadoraFilter || undefined,
       tramitado: this.tramitadoFilter === '' ? undefined : this.tramitadoFilter === 'si',
+      pagadoColaborador: this.pagadoFilter === '' ? undefined : this.pagadoFilter === 'si',
       fechaDesde: this.fechaDesdeFilter || undefined,
       fechaHasta: this.fechaHastaFilter || undefined,
       loteId: this.loteFilter() ?? undefined,

@@ -74,6 +74,14 @@
         <option value="no">No</option>
       </select>
     </div>
+    <div class="filter">
+      <label for="alt-pagado">Liquidado</label>
+      <select id="alt-pagado" name="pagadoColaborador" [(ngModel)]="pagadoFilter" (change)="applyFilters()">
+        <option value="">Todos</option>
+        <option value="si">Sí</option>
+        <option value="no">No</option>
+      </select>
+    </div>
     <div class="filter filter-sm">
       <label for="alt-colab">Colaborador</label>
       <input id="alt-colab" name="colaborador" [(ngModel)]="colaboradorFilter" autocomplete="off" />
@@ -126,6 +134,16 @@
       <ui-icon [name]="sortDir() === 'asc' ? 'arrow-up' : 'arrow-down'" [size]="12" aria-hidden="true" />
     }
   </button>
+</ng-template>
+
+<!-- Liquidado al colaborador (tabla y detalle): Sí/No y fecha de pago si la hay -->
+<ng-template #liquidado let-a>
+  @if (a.pagadoColaborador) {
+    <app-status-badge size="sm" tone="success">Sí</app-status-badge>
+    @if (a.fechaPagoColaborador) { <span class="cell-sub cell-nowrap tabular-nums">Pagada el {{ fmtDate(a.fechaPagoColaborador) }}</span> }
+  } @else {
+    <app-status-badge size="sm">No</app-status-badge>
+  }
 </ng-template>
 
 @if (puedeAdministrar() && seleccion().size) {
@@ -249,6 +267,9 @@
                 <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'liquidado', label: 'Liq. Energaze' }" />
               </th>
             }
+            @if (ver('pagado')) {
+              <th scope="col" title="Pagada al colaborador (liquidación mensual pagada o «Pagado» manual)">Liquidado</th>
+            }
             @if (ver('historial')) {
               <th scope="col" [attr.aria-sort]="ariaSort('historialLiquidaciones')">
                 <ng-container [ngTemplateOutlet]="th" [ngTemplateOutletContext]="{ campo: 'historialLiquidaciones', label: 'Historial liquidación' }" />
@@ -337,6 +358,9 @@
               @if (ver('comision')) { <td data-label="Comisión" class="cell-num">{{ fmtNumber(r.comisionComercializadora) }}</td> }
               @if (ver('consumo')) { <td data-label="Consumo" class="cell-num">{{ fmtNumber(r.consumo) }}</td> }
               @if (ver('liquidado')) { <td data-label="Liq. Energaze">{{ r.liquidado ?? '—' }}</td> }
+              @if (ver('pagado')) {
+                <td data-label="Liquidado"><ng-container [ngTemplateOutlet]="liquidado" [ngTemplateOutletContext]="{ $implicit: r }" /></td>
+              }
               @if (ver('historial')) {
                 <td data-label="Historial"><span class="cell-clamp2 text-xs" [title]="r.historialLiquidaciones ?? ''">{{ r.historialLiquidaciones ?? '—' }}</span></td>
               }
@@ -521,6 +545,10 @@
             @if (d.colaborador) { <div><dt class="text-xs text-muted-foreground">Colaborador</dt><dd>{{ d.colaborador }}</dd></div> }
             @if (d.mesLiquidacion) { <div><dt class="text-xs text-muted-foreground">Mes de liquidación</dt><dd>{{ d.mesLiquidacion }}</dd></div> }
             @if (d.liquidado) { <div><dt class="text-xs text-muted-foreground">Liquidado Energaze</dt><dd>{{ d.liquidado }}</dd></div> }
+            <div>
+              <dt class="text-xs text-muted-foreground">Liquidado al colaborador</dt>
+              <dd><ng-container [ngTemplateOutlet]="liquidado" [ngTemplateOutletContext]="{ $implicit: d }" /></dd>
+            </div>
             @if (d.comisionComercializadora != null) { <div><dt class="text-xs text-muted-foreground">Comisión comercializadora</dt><dd class="tabular-nums">{{ fmtNumber(d.comisionComercializadora) }}</dd></div> }
             @if (d.historialLiquidaciones) { <div class="sm:col-span-2"><dt class="text-xs text-muted-foreground">Historial de liquidación</dt><dd class="whitespace-pre-wrap">{{ d.historialLiquidaciones }}</dd></div> }
           </dl>
