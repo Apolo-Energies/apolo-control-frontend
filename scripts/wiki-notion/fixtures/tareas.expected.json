@@ -1,0 +1,138 @@
+{
+  "contenido": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "taskList",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "taskItem",
+            "attrs": {
+              "color": null,
+              "checked": false
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Resolver el bloqueo durante la reunión."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "taskItem",
+            "attrs": {
+              "color": null,
+              "checked": true
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Chatbot semana 1"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "taskList",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "taskItem",
+            "attrs": {
+              "color": null,
+              "checked": false
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Presentar la propuesta de valor"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "taskItem",
+            "attrs": {
+              "color": null,
+              "checked": true
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Cualificar la propuesta"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "listItem",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Punto normal"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "noConvertidos": [],
+  "enlacesExternos": [],
+  "archivos": []
+}

@@ -1,0 +1,145 @@
+/* Página de la Wiki: columna de 708 px (o ancho completo), portada, icono y título como Notion. */
+app-wiki-page { display: block; }
+
+.wiki-pagina {
+  --wiki-margen: max(96px, calc((100% - var(--wiki-col)) / 2));
+  padding-bottom: 0;
+}
+.wiki-pagina.ancho { --wiki-margen: 96px; }
+
+.wiki-cabecera,
+.wiki-cuerpo,
+.wiki-conflicto { padding-inline: var(--wiki-margen); }
+
+@media (max-width: 720px) {
+  .wiki-pagina, .wiki-pagina.ancho { --wiki-margen: 24px; }
+}
+
+/* Portada */
+.wiki-portada {
+  position: relative;
+  height: 30vh;
+  min-height: 160px;
+  max-height: 280px;
+  overflow: hidden;
+  user-select: none;
+}
+.wiki-portada img, .wiki-portada-fondo { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wiki-portada.ajustando { cursor: grab; touch-action: none; }
+.wiki-portada.ajustando:active { cursor: grabbing; }
+.wiki-portada.ajustando:focus-visible { outline: 3px solid var(--wiki-azul); outline-offset: -3px; }
+.wiki-portada-acciones {
+  position: absolute;
+  right: var(--wiki-margen);
+  bottom: 10px;
+  display: flex;
+  border-radius: 4px;
+  background: var(--wiki-fondo);
+  box-shadow: 0 0 0 1px rgb(15 15 15 / 0.1), 0 2px 4px rgb(15 15 15 / 0.1);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.wiki-portada:hover .wiki-portada-acciones,
+.wiki-portada.ajustando .wiki-portada-acciones,
+.wiki-portada-acciones:focus-within { opacity: 1; }
+.wiki-portada-btn {
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--wiki-suave);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wiki-portada-btn + .wiki-portada-btn { border-inline-start: 1px solid var(--wiki-borde); }
+.wiki-portada-btn:hover { background: var(--wiki-hover); color: var(--wiki-texto); }
+.wiki-portada-aviso {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.4);
+  color: #fff;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* Cabecera: icono, acciones y título */
+.wiki-cabecera { position: relative; padding-top: 80px; }
+.con-portada .wiki-cabecera { padding-top: 24px; }
+.con-portada .wiki-cabecera.con-icono { padding-top: 0; }
+.wiki-icono-pagina {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  margin-bottom: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+.con-portada .wiki-icono-pagina { margin-top: -42px; position: relative; }
+.wiki-icono-pagina:enabled:hover { background: var(--wiki-hover); }
+.wiki-icono-pagina:disabled { cursor: default; }
+
+.wiki-cabecera-acciones {
+  display: flex;
+  gap: 2px;
+  margin-inline-start: -8px;
+  min-height: 28px;
+  margin-bottom: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.wiki-cabecera:hover .wiki-cabecera-acciones,
+.wiki-cabecera-acciones:focus-within { opacity: 1; }
+
+.wiki-titulo {
+  margin: 0 0 4px;
+  padding: 3px 2px;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  word-break: break-word;
+  outline: none;
+  cursor: text;
+}
+.wiki-titulo:not([contenteditable]) { cursor: auto; }
+.wiki-titulo:empty::before { content: attr(data-placeholder); color: var(--wiki-suave); opacity: 0.5; }
+
+/* Cuerpo */
+.wiki-cuerpo { padding-top: 4px; }
+.wiki-propiedades { display: block; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--wiki-borde); }
+
+.wiki-sueltas { display: flex; flex-direction: column; gap: 1px; margin: 8px 0 30vh; }
+wiki-editor + .wiki-sueltas { margin-top: -28vh; }
+
+.wiki-conflicto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 8px;
+  padding-block: 8px;
+  background: var(--wiki-bg-yellow);
+  color: var(--wiki-texto);
+  font-size: 14px;
+}
+.wiki-conflicto .wiki-btn { margin-inline-start: auto; color: var(--wiki-texto); }
+
+/* Esqueleto de carga */
+.wiki-esqueleto {
+  height: 18px;
+  margin: 10px 0;
+  border-radius: 4px;
+  background: var(--wiki-hover);
+}
+.wiki-esqueleto.titulo { height: 40px; width: 50%; }
+.wiki-esqueleto.corta { width: 60%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wiki-portada-acciones, .wiki-cabecera-acciones { transition: none; }
+}

@@ -1,0 +1,137 @@
+{
+  "contenido": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "details",
+        "attrs": {
+          "color": null,
+          "open": false
+        },
+        "content": [
+          {
+            "type": "detailsSummary",
+            "content": [
+              {
+                "type": "text",
+                "text": "Pregunta frecuente"
+              }
+            ]
+          },
+          {
+            "type": "detailsContent",
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Respuesta dentro del desplegable."
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "listItem",
+                    "attrs": {
+                      "color": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "color": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Detalle uno"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "details",
+        "attrs": {
+          "color": null,
+          "open": false
+        },
+        "content": [
+          {
+            "type": "detailsSummary",
+            "content": [
+              {
+                "type": "text",
+                "text": "Precios actualizados"
+              }
+            ]
+          },
+          {
+            "type": "detailsContent",
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "details",
+        "attrs": {
+          "color": null,
+          "open": false
+        },
+        "content": [
+          {
+            "type": "detailsSummary",
+            "content": [
+              {
+                "type": "text",
+                "text": "Formato antiguo"
+              }
+            ]
+          },
+          {
+            "type": "detailsContent",
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Contenido antiguo."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "noConvertidos": [],
+  "enlacesExternos": [],
+  "archivos": []
+}

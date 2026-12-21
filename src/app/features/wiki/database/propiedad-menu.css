@@ -1,0 +1,47 @@
+.prop-menu { width: 280px; }
+.prop-menu:has(.opciones) { width: 420px; }
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 2px 6px;
+}
+.cabecera .tipo { flex: none; border: 1px solid var(--wiki-borde); }
+.cabecera .tipo:disabled { cursor: default; opacity: 0.8; }
+
+.formato {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 8px 6px;
+  color: var(--wiki-suave);
+}
+.formato select { width: 140px; }
+
+.menu { display: flex; flex-direction: column; }
+.menu > button:disabled { opacity: 0.45; cursor: default; }
+.separado { margin-top: 5px; position: relative; }
+.separado::before {
+  content: '';
+  position: absolute;
+  inset: -3px 0 auto;
+  border-top: 1px solid var(--wiki-borde);
+}
+.fin { margin-inline-start: auto; color: var(--wiki-suave); }
+.peligro { color: var(--wiki-color-red); }
+
+.volver { color: var(--wiki-suave); font-weight: 500; margin-bottom: 4px; }
+.anadir { margin-bottom: 6px; }
+
+.opciones { margin: 0; padding: 0; list-style: none; max-height: 320px; overflow-y: auto; }
+.opcion {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) 110px repeat(3, 28px);
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+}
+.punto { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--wiki-borde); }
+.opcion .wiki-input { height: 28px; }

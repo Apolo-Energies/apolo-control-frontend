@@ -1,0 +1,63 @@
+@if (agrupacion(); as agr) {
+  <div class="tablero" role="list" [attr.aria-label]="'Tablero agrupado por ' + agr.nombre">
+    @for (g of grupos(); track g.clave ?? '') {
+      <section class="columna" role="listitem" [attr.data-grupo]="clave(g)" [style.--fondo]="fondo(g.opcion?.color)"
+        [class.destino]="drag.arrastrando() && drag.destino()?.grupo === clave(g)" [attr.aria-label]="nombreGrupo(g)">
+        <header class="columna-cab">
+          <wiki-pastilla [nombre]="nombreGrupo(g)" [color]="g.opcion?.color ?? 'default'" [estado]="agr.tipo === 'estado'" />
+          <span class="cuenta">{{ g.filas.length }}</span>
+          @if (ctx.editable()) {
+            <button type="button" class="wiki-btn wiki-btn-icono columna-mas" [attr.aria-label]="'Nueva en ' + nombreGrupo(g)" (click)="nueva(g)">
+              <ui-icon name="plus" [size]="16" />
+            </button>
+          }
+        </header>
+
+        <ul class="tarjetas">
+          @for (f of g.filas; track f.id; let i = $index) {
+            @if (drag.arrastrando() !== f.id && marca(g, indiceVisible(g, i))) { <li class="marca" aria-hidden="true"></li> }
+            <li class="tarjeta" [attr.data-tarjeta]="f.id" [class.arrastrada]="drag.arrastrando() === f.id"
+              [class.movible]="ctx.editable()" (pointerdown)="empezar($event, f)">
+              @if (ctx.editable() && propTitulo() && (editando() === f.id || ctx.enfocar() === f.id)) {
+                <div class="tarjeta-titulo">
+                  @if (f.icono) { <wiki-icono [icono]="f.icono" [size]="16" /> }
+                  <wiki-celda class="titulo-celda" [propiedad]="propTitulo()!" [fila]="f" [baseDatosId]="ctx.baseId()" [editable]="true"
+                    modo="tarjeta" [autoEditar]="true" (edicion)="alEditar($event, f)" (cambio)="ctx.guardarValor(f, propTitulo()!, $event)" />
+                </div>
+              } @else {
+                <button type="button" class="tarjeta-abrir tarjeta-titulo" (click)="abrir(f)">
+                  @if (f.icono) { <wiki-icono [icono]="f.icono" [size]="16" /> }
+                  <span [class.sin-titulo]="!f.titulo">{{ f.titulo || sinTitulo }}</span>
+                </button>
+              }
+              @for (p of propsTarjeta(); track p.id) {
+                @if (!vacio(f, p)) {
+                  <wiki-celda-vista class="tarjeta-prop" [propiedad]="p" [valor]="valor(f, p)" [fila]="f" modo="tarjeta" />
+                }
+              }
+              <span class="tarjeta-acciones">
+                <app-actions-menu [items]="menu(f, g)" [iconOnly]="true" [label]="'Acciones de ' + (f.titulo || sinTitulo)"
+                  triggerClass="wiki-btn wiki-btn-icono" />
+              </span>
+            </li>
+          }
+          @if (marca(g, cuantas(g))) { <li class="marca" aria-hidden="true"></li> }
+        </ul>
+
+        @if (ctx.editable()) {
+          <button type="button" class="nueva" (click)="nueva(g)"><ui-icon name="plus" [size]="16" /> Nueva</button>
+        }
+      </section>
+    }
+  </div>
+
+  @if (drag.fantasma(); as fa) {
+    <div class="fantasma" aria-hidden="true" [style.width.px]="fa.ancho" [style.translate]="fa.x + 'px ' + fa.y + 'px'">
+      {{ fa.titulo }}
+    </div>
+  }
+} @else {
+  <p class="sin-agrupar">
+    Para ver el tablero, añade una propiedad de tipo Selección o Estado y elígela en «Agrupar».
+  </p>
+}

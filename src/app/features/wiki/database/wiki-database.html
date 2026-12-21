@@ -1,0 +1,73 @@
+<section class="bd" [class.en-linea]="enLinea()" [attr.aria-label]="ctx.base()?.titulo || 'Base de datos'">
+  @if (ctx.base(); as b) {
+    <header class="cab">
+      <div class="titulo-fila">
+        @if (b.icono) { <wiki-icono [icono]="b.icono" [size]="enLinea() ? 22 : 40" [baseDatos]="true" /> }
+        @if (ctx.editable()) {
+          <input #t class="titulo" type="text" [placeholder]="sinTitulo" aria-label="Título de la base de datos"
+            [value]="b.titulo" (blur)="guardarTitulo(t.value)" (keydown)="teclaTitulo($event, t)" />
+        } @else {
+          <h2 class="titulo">{{ b.titulo || sinTitulo }}</h2>
+        }
+      </div>
+
+      <div class="vistas-barra">
+        <div class="vistas">
+          <div class="pestanas" role="tablist" focusgroup="tablist" aria-label="Vistas">
+            @for (v of ctx.vistas(); track v.id) {
+              @if (renombrando() === v.id) {
+                <input #n class="wiki-input renombrar" wikiAutofocus type="text" [value]="v.nombre" aria-label="Nombre de la vista"
+                  (keydown)="teclaNombre($event, v, n)" (blur)="confirmarNombre(v, n.value)" />
+              } @else {
+                <button type="button" class="pestana" role="tab" [id]="panelId + '-' + v.id"
+                  [attr.aria-selected]="ctx.vista()?.id === v.id" [attr.aria-controls]="panelId" (click)="elegir(v)">
+                  <ui-icon [name]="v.tipo === 'tablero' ? 'kanban' : 'table'" [size]="14" />
+                  <span>{{ v.nombre }}</span>
+                </button>
+              }
+            }
+          </div>
+          @if (ctx.editable()) {
+            <app-actions-menu [items]="menuVista()" [iconOnly]="true" [label]="'Opciones de la vista ' + (ctx.vista()?.nombre ?? '')"
+              triggerClass="wiki-btn wiki-btn-icono" />
+            <button type="button" class="wiki-btn wiki-btn-icono" aria-label="Añadir vista" title="Añadir vista" aria-haspopup="menu"
+              (click)="abrirNueva($event)">
+              <ui-icon name="plus" [size]="16" />
+            </button>
+            <div #popNueva popover="auto" class="wiki-pop pop-nueva" (toggle)="alCambiarNueva($event)">
+              <div class="wiki-pop-titulo">Nueva vista</div>
+              <div class="menu" focusgroup="menu nomemory" aria-label="Nueva vista">
+                <button type="button" class="wiki-opcion" (click)="nuevaVista('tabla')"><ui-icon name="table" [size]="16" /> Tabla</button>
+                <button type="button" class="wiki-opcion" (click)="nuevaVista('tablero')"><ui-icon name="kanban" [size]="16" /> Tablero</button>
+              </div>
+            </div>
+          }
+        </div>
+        <wiki-barra-vista />
+      </div>
+    </header>
+
+    <div class="panel" role="tabpanel" [id]="panelId" [attr.aria-labelledby]="ctx.vista() ? panelId + '-' + ctx.vista()!.id : null">
+      @if (ctx.vista()?.tipo === 'tablero') {
+        <wiki-board-view />
+      } @else {
+        <wiki-table-view />
+      }
+    </div>
+
+    <wiki-row-peek />
+  } @else if (error()) {
+    <div class="estado">
+      <p>No se pudo cargar la base de datos.</p>
+      <button type="button" class="wiki-btn" (click)="reintentar()"><ui-icon name="refresh-cw" [size]="14" /> Reintentar</button>
+    </div>
+  } @else if (cargando()) {
+    <div class="estado cargando" aria-busy="true">
+      <span class="sr-only">Cargando base de datos…</span>
+      <span class="hueso titulo-hueso"></span>
+      <span class="hueso"></span>
+      <span class="hueso"></span>
+      <span class="hueso"></span>
+    </div>
+  }
+</section>

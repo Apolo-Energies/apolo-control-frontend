@@ -1,0 +1,53 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.activo { color: var(--wiki-azul); }
+.activo:hover { color: var(--wiki-azul); }
+.num {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--wiki-azul) 14%, transparent);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+.nueva { margin-inline-start: 6px; padding-inline: 10px; font-weight: 500; }
+
+.pop { width: 520px; max-width: calc(100vw - 16px); }
+.pop.estrecho { width: 290px; }
+.pop .wiki-opcion:disabled { opacity: 0.45; cursor: default; }
+
+.aviso {
+  margin: 0 0 6px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--wiki-bg-default);
+  color: var(--wiki-suave);
+  font-size: 12px;
+}
+
+.regla {
+  display: grid;
+  grid-template-columns: 140px 140px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 2px;
+}
+.regla.orden { grid-template-columns: minmax(0, 1fr) 140px repeat(3, 28px); }
+.regla .wiki-input { height: 28px; padding-inline: 6px; }
+
+.cab { display: flex; align-items: center; justify-content: space-between; }
+.visible { cursor: pointer; }
+.visible .nombre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.campo {
+  display: grid;
+  gap: 4px;
+  padding: 4px 8px 8px;
+  color: var(--wiki-suave);
+  font-size: 12px;
+}

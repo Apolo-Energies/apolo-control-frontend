@@ -1,0 +1,152 @@
+:host { display: block; min-width: 0; }
+
+.scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  padding-bottom: 6px;
+}
+
+.tabla {
+  position: relative;
+  min-width: 100%;
+  font-size: 14px;
+}
+
+.fila {
+  display: flex;
+  border-bottom: 1px solid var(--wiki-borde);
+}
+.fila.cabecera { border-top: 1px solid var(--wiki-borde); }
+.muchas .fila.datos {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 33px;
+}
+
+.th,
+.td {
+  position: relative;
+  flex: none;
+  min-width: 0;
+  border-inline-end: 1px solid var(--wiki-borde);
+}
+.th:last-child,
+.td:last-child { border-inline-end: 0; }
+
+/* Cabecera */
+.th { height: 33px; color: var(--wiki-suave); }
+.th:hover { background: var(--wiki-hover); }
+.th.arrastrada { opacity: 0.4; }
+.th-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+.th-btn:focus-visible { outline: 2px solid var(--wiki-azul); outline-offset: -2px; }
+.th-nombre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.th-orden { color: var(--wiki-azul); }
+.th-asa {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -4px;
+  z-index: 1;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.th-asa::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 2px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--wiki-azul);
+  opacity: 0;
+}
+.th-asa:hover::after,
+.th-asa:focus-visible::after { opacity: 0.6; }
+.th-asa:focus-visible { outline: none; }
+.th-mas { width: 36px; display: grid; place-items: center; }
+
+/* Celdas */
+.td { min-height: 33px; }
+.td-titulo {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+}
+.td-icono { margin-inline-start: 8px; margin-inline-end: -4px; }
+.td-celda { flex: 1; min-width: 0; }
+.abrir {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 50%;
+  translate: 0 -50%;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--wiki-borde);
+  border-radius: 4px;
+  background: var(--wiki-fondo);
+  box-shadow: 0 1px 2px rgb(15 15 15 / 0.08);
+  color: var(--wiki-suave);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.abrir:hover { background: var(--wiki-hover); color: var(--wiki-texto); }
+.abrir:focus-visible { display: inline-flex; outline: 2px solid var(--wiki-azul); }
+.fila.datos:hover .abrir,
+.td-titulo:focus-within .abrir { display: inline-flex; }
+
+/* Pie */
+.nueva {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 33px;
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--wiki-borde);
+  background: none;
+  color: var(--wiki-suave);
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+}
+.nueva:hover { background: var(--wiki-hover); }
+.nueva:focus-visible { outline: 2px solid var(--wiki-azul); outline-offset: -2px; }
+.pie {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 8px;
+  color: var(--wiki-texto);
+  font-size: 14px;
+}
+.recuento { color: var(--wiki-suave); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+
+.marcador-col {
+  position: absolute;
+  inset-block: 0;
+  width: 3px;
+  margin-inline-start: -2px;
+  background: var(--wiki-azul);
+  opacity: 0.5;
+  pointer-events: none;
+}

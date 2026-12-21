@@ -1,0 +1,113 @@
+{
+  "contenido": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Antes del bloque"
+          }
+        ]
+      },
+      {
+        "type": "marco",
+        "content": [
+          {
+            "type": "heading",
+            "attrs": {
+              "color": null,
+              "level": 1
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Panel"
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "listItem",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "color": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "📘 "
+                      },
+                      {
+                        "type": "text",
+                        "marks": [
+                          {
+                            "type": "link",
+                            "attrs": {
+                              "href": "/wiki/notion/aaaaaaaa-0000-4000-8000-000000000002",
+                              "target": "_blank",
+                              "rel": "noopener noreferrer",
+                              "class": null,
+                              "title": null
+                            }
+                          }
+                        ],
+                        "text": "Manual"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "pageLink",
+            "attrs": {
+              "paginaId": null,
+              "notionId": "aaaaaaaa-0000-4000-8000-000000000001",
+              "titulo": "Proceso de ejemplo"
+            }
+          }
+        ]
+      },
+      {
+        "type": "unsupported",
+        "attrs": {
+          "tipoNotion": "ai_block",
+          "texto": ""
+        }
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Después del bloque"
+          }
+        ]
+      }
+    ]
+  },
+  "noConvertidos": [
+    "ai_block"
+  ],
+  "enlacesExternos": [],
+  "archivos": []
+}

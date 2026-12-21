@@ -1,0 +1,92 @@
+{
+  "contenido": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "columnList",
+        "content": [
+          {
+            "type": "column",
+            "attrs": {
+              "ancho": 68.75
+            },
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "color": null,
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Proceso"
+                  }
+                ]
+              },
+              {
+                "type": "horizontalRule"
+              },
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Texto de la primera columna."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "column",
+            "attrs": {
+              "ancho": 31.25
+            },
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "color": null,
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Contenido"
+                  }
+                ]
+              },
+              {
+                "type": "pageLink",
+                "attrs": {
+                  "paginaId": null,
+                  "notionId": "aaaaaaaa-0000-4000-8000-000000000001",
+                  "titulo": "Proceso de ejemplo"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Una sola columna se desenvuelve."
+          }
+        ]
+      }
+    ]
+  },
+  "noConvertidos": [],
+  "enlacesExternos": [],
+  "archivos": []
+}

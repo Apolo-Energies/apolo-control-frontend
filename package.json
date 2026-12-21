@@ -7,7 +7,9 @@
     "start": "ng serve",
     "build": "ng build --configuration production && npm run check:datos-personales",
     "check:datos-personales": "node scripts/comprobar-datos-personales.mjs",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "wiki:convertir": "tsx scripts/wiki-notion/convertir.ts",
+    "test:wiki-notion": "tsx --test scripts/wiki-notion/*.test.ts"
   },
   "packageManager": "npm@11.6.2",
   "dependencies": {
@@ -21,7 +23,18 @@
     "@microsoft/focusgroup-polyfill": "^1.6.0",
     "@oddbird/popover-polyfill": "^0.7.3",
     "@primeuix/themes": "^2.0.3",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-details": "^3.35.3",
+    "@tiptap/extension-drag-handle": "^3.35.3",
+    "@tiptap/extension-file-handler": "^3.35.3",
+    "@tiptap/extension-list": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/extensions": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "@tiptap/suggestion": "^3.35.3",
     "chart.js": "^4.5.1",
+    "emojibase-data": "^16.0.3",
     "input-switch-polyfill": "^1.12.0",
     "jspdf": "^4.2.1",
     "jwt-decode": "^4.0.0",
@@ -36,9 +49,16 @@
     "@angular/cli": "^21.2.1",
     "@angular/compiler-cli": "^21.2.0",
     "@tailwindcss/postcss": "^4.1.12",
+    "@tiptap/html": "^3.35.3",
+    "@types/archiver": "^8.0.0",
+    "@types/markdown-it": "^14.2.0",
     "@types/node": "^20.17.19",
+    "archiver": "^8.0.0",
+    "happy-dom": "^21.0.4",
+    "markdown-it": "^15.1.1",
     "postcss": "^8.5.3",
     "tailwindcss": "^4.1.12",
+    "tsx": "^4.23.16",
     "typescript": "~5.9.2"
   }
 }

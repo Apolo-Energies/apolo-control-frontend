@@ -971,6 +971,15 @@
   .actions-menu [focusgroup] > button.menu-danger { color: var(--color-danger-fg); }
   .actions-menu [focusgroup] > button.menu-danger > .menu-icon { color: currentColor; }
   .actions-menu [focusgroup] > button:disabled { opacity: 0.5; }
+  /* Línea informativa (deshabilitada): puede partirse, no ensancha el menú */
+  .actions-menu [focusgroup] > button:disabled:not(:has(> .menu-icon > *)) {
+    min-block-size: 0;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .actions-menu hr {
     margin: 0.25rem 0;
     border-color: var(--color-border);

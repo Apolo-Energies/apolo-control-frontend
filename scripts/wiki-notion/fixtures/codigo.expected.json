@@ -1,0 +1,43 @@
+{
+  "contenido": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Plantilla: "
+          },
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "code"
+              }
+            ],
+            "text": "INFORME [CIF] [NOMBRE] [DD-MM-AAAA]"
+          }
+        ]
+      },
+      {
+        "type": "codeBlock",
+        "attrs": {
+          "language": "markdown"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "# Información\n\n<b>no es una etiqueta</b>\n\nFin"
+          }
+        ]
+      }
+    ]
+  },
+  "noConvertidos": [],
+  "enlacesExternos": [],
+  "archivos": []
+}

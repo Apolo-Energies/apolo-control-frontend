@@ -44,6 +44,7 @@ export class Layout {
         items: [
           { label: 'Dashboard', url: '/dashboard', icon: 'layout-dashboard' },
           { label: 'Tareas', url: '/tasks', icon: 'check-square' },
+          { label: 'Wiki', url: '/wiki', icon: 'book-open' },
           {
             label: 'Contratos', url: '/contracts', icon: 'file-text',
             children: [
