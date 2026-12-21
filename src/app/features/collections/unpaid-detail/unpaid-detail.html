@@ -55,6 +55,9 @@
   <div class="bg-card border border-border rounded-xl p-4">
     <p class="text-xs text-muted-foreground uppercase tracking-wide mb-1">Estado</p>
     <app-status-badge [tone]="estadoTone()">{{ estadoLabel[imp.estado] }}</app-status-badge>
+    @if (imp.estado === 'incidencia' && imp.motivoIncidencia) {
+      <p class="mt-2 text-xs text-foreground whitespace-pre-line break-words">{{ imp.motivoIncidencia }}</p>
+    }
   </div>
 </section>
 
@@ -828,7 +831,8 @@
             <th class="pb-2 pr-4 font-medium">Fecha</th>
             <th class="pb-2 pr-4 font-medium">Usuario</th>
             <th class="pb-2 pr-4 font-medium">Estado anterior</th>
-            <th class="pb-2 font-medium">Estado nuevo</th>
+            <th class="pb-2 pr-4 font-medium">Estado nuevo</th>
+            <th class="pb-2 font-medium">Motivo</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border/40">
@@ -843,9 +847,10 @@
                   <span class="text-muted-foreground text-xs italic">Creación</span>
                 }
               </td>
-              <td class="py-2">
+              <td class="py-2 pr-4">
                 <app-status-badge [tone]="estadoToneFn(h.estadoNuevo)">{{ estadoLabel[h.estadoNuevo] }}</app-status-badge>
               </td>
+              <td class="py-2 text-xs text-foreground whitespace-pre-line break-words min-w-[180px]">{{ h.motivo ?? '' }}</td>
             </tr>
           }
         </tbody>
@@ -998,6 +1003,18 @@
           <input type="date" formControlName="fechaEnvioDemanda"
             class="w-full h-10 px-3 rounded-md bg-input border border-border text-sm focus:outline-none focus:border-primary" />
         </div>
+      </div>
+    }
+
+    @if (selectedEstado() === 'incidencia') {
+      <div>
+        <label class="block text-sm font-medium text-foreground mb-1">
+          Motivo de la incidencia <span class="text-danger-fg">*</span>
+        </label>
+        <textarea formControlName="motivo" rows="3" maxlength="2000"
+          placeholder="Explica qué ocurre con este impago"
+          class="w-full px-3 py-2 rounded-md bg-input border border-border text-sm focus:outline-none focus:border-primary resize-y"></textarea>
+        <p class="mt-1 text-xs text-muted-foreground">Se guarda en el historial de estados.</p>
       </div>
     }
 

@@ -284,6 +284,7 @@ export class Tasks implements OnDestroy {
       case 'credit_back':        return 'info';
       case 'perdidos':           return 'danger';
       case 'remesar_nuevamente': return 'neutral';
+      case 'incidencia':         return 'warning';
       default:                   return 'neutral';
     }
   }

@@ -15,12 +15,13 @@ export type EstadoGestionImpago =
   | 'remesar_nuevamente'
   | 'credit_back'
   | 'perdidos'
-  | 'otros';
+  | 'otros'
+  | 'incidencia';
 
 export const ESTADO_GESTION_IMPAGO_VALUES: EstadoGestionImpago[] = [
   'nuevo', 'va_a_pagar', 'aviso_corte', 'cortado',
   'ovc', 'predemanda', 'demanda', 'juicio', 'pagado',
-  'remesar_nuevamente', 'credit_back', 'perdidos', 'otros',
+  'remesar_nuevamente', 'credit_back', 'perdidos', 'otros', 'incidencia',
 ];
 
 export const ESTADO_GESTION_IMPAGO_LABEL: Record<EstadoGestionImpago, string> = {
@@ -37,6 +38,7 @@ export const ESTADO_GESTION_IMPAGO_LABEL: Record<EstadoGestionImpago, string> = 
   credit_back: 'Credit Back',
   perdidos: 'Perdidos',
   otros: 'Otros',
+  incidencia: 'Incidencia',
 };
 
 export type PrioridadGestionImpago = 'baja' | 'media' | 'alta' | 'urgente';
@@ -192,6 +194,8 @@ export interface GestionImpago {
   observaciones: string | null;
   colaborador: string | null;
   motivoDevolucion: string | null;
+  /** Motivo actual, solo mientras el estado es «incidencia». */
+  motivoIncidencia?: string | null;
   empresa: Empresa | null;
   hubspotDealId: string | null;
   contactoStep: number;
@@ -240,6 +244,8 @@ export interface HistorialEstadoImpago {
   estadoAnterior: EstadoGestionImpago | null;
   estadoNuevo: EstadoGestionImpago;
   fechaCambio: string;
+  /** Motivo del cambio (obligatorio al pasar a «incidencia»). */
+  motivo?: string | null;
 }
 
 export interface GestionImpagoPayload {
@@ -258,6 +264,8 @@ export interface GestionImpagoPayload {
   observaciones?: string | null;
   colaborador?: string | null;
   motivoDevolucion?: string | null;
+  /** Obligatorio si el impago pasa a «incidencia». */
+  motivoIncidencia?: string | null;
   empresa?: Empresa | null;
   hubspotDealId?: string | null;
   nextActionDate?: string | null;
@@ -310,6 +318,8 @@ export interface GestionImpagoActualizarEstadoPayload {
   importe?: number | null;
   abogadoResponsable?: string | null;
   fechaEnvioDemanda?: string | null;
+  /** Obligatorio al pasar a «incidencia». */
+  motivo?: string | null;
 }
 
 export interface GestionImpagoRegistrarContactoPayload {
