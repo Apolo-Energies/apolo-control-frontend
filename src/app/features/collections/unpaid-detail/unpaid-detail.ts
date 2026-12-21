@@ -44,6 +44,7 @@ function estadoToneFn(estado: EstadoGestionImpago): StatusTone {
     case 'juicio':       return 'danger';
     case 'credit_back':  return 'info';
     case 'perdidos':     return 'danger';
+    case 'incidencia':   return 'warning';
     default:             return 'neutral';
   }
 }
@@ -86,6 +87,7 @@ export class UnpaidDetail implements OnInit {
   protected readonly estadoForm = this.fb.group({
     estado: ['', Validators.required],
     notas: [''],
+    motivo: [''],
     abogadoResponsable: [''],
     fechaEnvioDemanda: [''],
   });
@@ -173,6 +175,7 @@ export class UnpaidDetail implements OnInit {
     this.estadoForm.patchValue({
       estado: imp.estado,
       notas: '',
+      motivo: imp.motivoIncidencia ?? '',
       abogadoResponsable: imp.abogadoResponsable ?? '',
       fechaEnvioDemanda: imp.fechaEnvioDemanda ?? '',
     });
@@ -191,6 +194,10 @@ export class UnpaidDetail implements OnInit {
     const imp = this.impago();
     if (!imp) return;
     const v = this.estadoForm.getRawValue();
+    if (v.estado === 'incidencia' && !v.motivo?.trim()) {
+      this.estadoError.set('Indica el motivo de la incidencia');
+      return;
+    }
     if (v.estado === 'demanda') {
       if (!v.abogadoResponsable?.trim() || !v.fechaEnvioDemanda) {
         this.estadoError.set('El abogado responsable y la fecha de envío son obligatorios');
@@ -202,6 +209,7 @@ export class UnpaidDetail implements OnInit {
     this.service.actualizarEstado(imp.id, {
       estado: v.estado as EstadoGestionImpago,
       notas: v.notas || null,
+      motivo: v.estado === 'incidencia' ? v.motivo!.trim() : null,
       abogadoResponsable: v.estado === 'demanda' ? (v.abogadoResponsable || null) : null,
       fechaEnvioDemanda:  v.estado === 'demanda' ? (v.fechaEnvioDemanda  || null) : null,
     }).subscribe({

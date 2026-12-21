@@ -11,6 +11,7 @@ import { TableSkeleton } from '../../../shared/components/table-skeleton/table-s
 import { StatusBadge, StatusTone } from '../../../shared/components/status-badge/status-badge';
 import { Pagination } from '../../../shared/components/pagination/pagination';
 import { FormDialog } from '../../../shared/components/form-dialog/form-dialog';
+import { IncidenciaDialog } from '../../../shared/components/incidencia-dialog/incidencia-dialog';
 import { KpiCard } from '../../../shared/components/kpi-card/kpi-card';
 import { Icon, IconName } from '../../../shared/icons/icon';
 
@@ -139,6 +140,7 @@ function estadoToneFn(estado: EstadoGestionImpago): StatusTone {
     case 'demanda':         return 'danger';
     case 'credit_back':     return 'info';
     case 'perdidos':        return 'danger';
+    case 'incidencia':      return 'warning';
     case 'nuevo':           return 'neutral';
     default:                return 'neutral';
   }
@@ -159,7 +161,7 @@ function prioridadToneFn(prioridad: PrioridadGestionImpago): StatusTone {
   imports: [
     PageHeader, TableSkeleton, StatusBadge, Pagination, FormDialog,
     KpiCard, Icon, FormsModule, ReactiveFormsModule, RouterLink,
-    ContactoFormComponent,
+    ContactoFormComponent, IncidenciaDialog,
   ],
   templateUrl: './unpaid.html',
 })
@@ -305,6 +307,8 @@ export class Unpaid implements OnDestroy {
 
   // ── Constants ─────────────────────────────────────────────────────────────
   protected readonly estadoValues    = ESTADO_GESTION_IMPAGO_VALUES.filter(s => s !== 'juicio');
+  /** La importación masiva no puede pedir motivo: «incidencia» se pone después, impago a impago. */
+  protected readonly estadoValuesImport = this.estadoValues.filter(s => s !== 'incidencia');
   protected readonly estadoLabel     = ESTADO_GESTION_IMPAGO_LABEL;
   protected readonly prioridadLabel  = PRIORIDAD_GESTION_IMPAGO_LABEL;
   protected readonly prioridadValues: PrioridadGestionImpago[] = ['baja', 'media', 'alta', 'urgente'];
@@ -353,6 +357,7 @@ export class Unpaid implements OnDestroy {
     empresa:          ['' as Empresa | ''],
     colaborador:      [''],
     motivoDevolucion: [''],
+    motivoIncidencia: [''],
     observaciones:    [''],
   });
 
@@ -515,6 +520,7 @@ export class Unpaid implements OnDestroy {
       prioridad:        r.prioridad,
       colaborador:      r.colaborador ?? '',
       motivoDevolucion: r.motivoDevolucion ?? '',
+      motivoIncidencia: r.motivoIncidencia ?? '',
       observaciones:    r.observaciones ?? '',
       empresa:          r.empresa ?? '',
     });
@@ -615,6 +621,11 @@ export class Unpaid implements OnDestroy {
   protected submit(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     const v = this.form.getRawValue();
+    const esIncidencia = v.estado === 'incidencia';
+    if (esIncidencia && !v.motivoIncidencia?.trim()) {
+      this.formError.set('Indica el motivo de la incidencia');
+      return;
+    }
     const payload: GestionImpagoPayload = {
       clienteId:        v.clienteId!,
       numeroFactura:    v.numeroFactura   || null,
@@ -626,6 +637,7 @@ export class Unpaid implements OnDestroy {
       prioridad:        (v.prioridad as PrioridadGestionImpago)  || 'media',
       colaborador:      v.colaborador      || null,
       motivoDevolucion: v.motivoDevolucion || null,
+      motivoIncidencia: esIncidencia ? v.motivoIncidencia!.trim() : null,
       observaciones:    v.observaciones    || null,
       empresa:          (v.empresa as Empresa) || null,
     };
@@ -739,8 +751,15 @@ export class Unpaid implements OnDestroy {
   protected readonly demandaDialogRow = signal<GestionImpago | null>(null);
   protected demandaDialogForm = { abogadoResponsable: '', fechaEnvioDemanda: '' };
 
+  /** Impago que se está pasando a «incidencia» (el diálogo pide el motivo). */
+  protected readonly incidenciaRow = signal<GestionImpago | null>(null);
+
   protected changeEstado(r: GestionImpago, newEstado: string): void {
     if (newEstado === r.estado || this.savingEstadoId()) return;
+    if (newEstado === 'incidencia') {
+      this.incidenciaRow.set(r);
+      return;
+    }
     if (newEstado === 'demanda') {
       this.demandaDialogForm = {
         abogadoResponsable: r.abogadoResponsable ?? '',
@@ -771,6 +790,20 @@ export class Unpaid implements OnDestroy {
     }
     this.demandaDialogRow.set(null);
     this.doActualizarEstado(r, { estado: 'demanda', abogadoResponsable, fechaEnvioDemanda });
+  }
+
+  protected confirmIncidencia(motivo: string): void {
+    const r = this.incidenciaRow();
+    if (!r) return;
+    this.incidenciaRow.set(null);
+    this.doActualizarEstado(r, { estado: 'incidencia', motivo });
+  }
+
+  protected cancelIncidencia(): void {
+    this.incidenciaRow.set(null);
+    // Devuelve el <select> a su valor (ver cancelarPago).
+    const page = this.result();
+    if (page) this.result.set({ ...page, content: [...page.content] });
   }
 
   protected cancelDemanda(): void {
@@ -832,7 +865,9 @@ export class Unpaid implements OnDestroy {
       next: (updated) => {
         const page = this.result();
         if (page) {
-          const content = page.content.map(x => x.id === r.id ? { ...x, estado: updated.estado } : x);
+          const content = page.content.map(x => x.id === r.id
+            ? { ...x, estado: updated.estado, motivoIncidencia: updated.motivoIncidencia ?? null }
+            : x);
           this.result.set({ ...page, content });
         }
         this.savingEstadoId.set(null);
@@ -859,6 +894,7 @@ export class Unpaid implements OnDestroy {
       credit_back:        'bg-cyan-100 text-cyan-800 dark:bg-cyan-700 dark:text-cyan-50',
       perdidos:           'bg-rose-200 text-rose-900 dark:bg-rose-800 dark:text-rose-50',
       otros:              'bg-slate-100 text-slate-700 dark:bg-slate-600 dark:text-slate-100',
+      incidencia:         'bg-yellow-100 text-yellow-900 dark:bg-yellow-600 dark:text-yellow-50',
       nuevo:              'bg-slate-100 text-slate-600 dark:bg-slate-600 dark:text-slate-100',
     };
     return `${base} ${map[estado] ?? 'bg-slate-100 text-slate-600 dark:bg-slate-600 dark:text-slate-100'}`;

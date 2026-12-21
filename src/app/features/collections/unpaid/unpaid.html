@@ -309,6 +309,10 @@
                     <option value="juicio" selected>Juicio</option>
                   }
                 </select>
+                @if (r.estado === 'incidencia' && r.motivoIncidencia) {
+                  <p class="mt-1 max-w-[220px] text-[11px] leading-snug text-muted-foreground line-clamp-2"
+                    [title]="r.motivoIncidencia">{{ r.motivoIncidencia }}</p>
+                }
               </td>
               <!-- Contacto -->
               <td class="px-3 py-2.5">
@@ -605,6 +609,15 @@
         class="w-full h-9 px-3 rounded-lg border border-border text-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
     </div>
 
+    @if (form.controls.estado.value === 'incidencia') {
+      <div>
+        <label class="block text-xs font-medium text-muted-foreground mb-1">Motivo de la incidencia *</label>
+        <textarea formControlName="motivoIncidencia" rows="3" maxlength="2000"
+          placeholder="Explica qué ocurre con este impago"
+          class="w-full px-3 py-2 rounded-lg border border-border text-sm bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 resize-y"></textarea>
+      </div>
+    }
+
     <div>
       <label class="block text-xs font-medium text-muted-foreground mb-1">Motivo Devolución</label>
       <input formControlName="motivoDevolucion" type="text" placeholder="Ej: Saldo insuficiente"
@@ -719,6 +732,13 @@
     </div>
   </div>
 }
+
+<!-- Incidencia: pide el motivo -->
+<app-incidencia-dialog
+  [open]="!!incidenciaRow()"
+  [cliente]="incidenciaRow()?.nombreCliente"
+  (confirm)="confirmIncidencia($event)"
+  (cancel)="cancelIncidencia()" />
 
 <!-- Demanda dialog -->
 @if (demandaDialogRow(); as dr) {
@@ -1084,7 +1104,7 @@
                         class="w-full bg-transparent px-1 py-1 rounded text-xs text-foreground
                           border border-transparent hover:border-border focus:border-primary focus:outline-none focus:bg-background transition-colors">
                         <option value="">—</option>
-                        @for (e of estadoValues; track e) {
+                        @for (e of estadoValuesImport; track e) {
                           <option [value]="e">{{ estadoLabel[e] }}</option>
                         }
                       </select>

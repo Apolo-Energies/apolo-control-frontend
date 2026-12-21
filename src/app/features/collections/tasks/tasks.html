@@ -206,6 +206,9 @@
                 <option value="pagado"             [selected]="r.estado === 'pagado'">Cobrado</option>
                 <option value="remesar_nuevamente" [selected]="r.estado === 'remesar_nuevamente'">Remesar nuevamente</option>
                 <option value="otros"              [selected]="r.estado === 'otros'">Otros</option>
+                @if (r.estado === 'incidencia') {
+                  <option value="incidencia" selected>Incidencia</option>
+                }
               </select>
 
               <button type="button" (click)="toggleExpand(r)"
