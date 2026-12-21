@@ -85,13 +85,6 @@
         ]
       },
       {
-        "type": "unsupported",
-        "attrs": {
-          "tipoNotion": "ai_block",
-          "texto": ""
-        }
-      },
-      {
         "type": "paragraph",
         "attrs": {
           "color": null
@@ -105,9 +98,7 @@
       }
     ]
   },
-  "noConvertidos": [
-    "ai_block"
-  ],
+  "noConvertidos": [],
   "enlacesExternos": [],
   "archivos": []
 }

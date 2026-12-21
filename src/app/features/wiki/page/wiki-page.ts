@@ -33,6 +33,14 @@ function enlacesDe(doc: JSONContent | null | undefined, out = new Set<string>())
   return out;
 }
 
+/** Líneas de autoría del menú «⋯». */
+function autoria(p: WikiPagina): string[] {
+  const partes: string[] = [];
+  if (p.editadoEl) partes.push(`Última edición${p.editadoPor ? ` por ${p.editadoPor}` : ''} · ${formatDateTime(p.editadoEl)}`);
+  if (p.creadoEl) partes.push(`Creada${p.creadoPor ? ` por ${p.creadoPor}` : ''} · ${formatDate(p.creadoEl)}`);
+  return partes;
+}
+
 /** Página de la Wiki: portada, icono, título, propiedades, contenido y subpáginas. */
 @Component({
   selector: 'app-wiki-page',
@@ -69,15 +77,6 @@ export class WikiPage implements OnDestroy {
     if (!p) return [];
     const enlazadas = this.enlazadas();
     return this.store.hijosDe(p.id).filter((h) => !enlazadas.has(h.id));
-  });
-
-  protected readonly autoria = computed(() => {
-    const p = this.pagina();
-    if (!p) return [];
-    const partes: string[] = [];
-    if (p.editadoEl) partes.push(`Última edición${p.editadoPor ? ` por ${p.editadoPor}` : ''} · ${formatDateTime(p.editadoEl)}`);
-    if (p.creadoEl) partes.push(`Creada${p.creadoPor ? ` por ${p.creadoPor}` : ''} · ${formatDate(p.creadoEl)}`);
-    return partes;
   });
 
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
@@ -138,18 +137,27 @@ export class WikiPage implements OnDestroy {
   }
 
   private alGuardar(version: number): void {
-    this.pagina.update((p) => (p ? { ...p, version, editadoEl: new Date().toISOString() } : p));
+    const p = this.pagina();
+    if (!p) return;
+    const nueva = { ...p, version, editadoEl: new Date().toISOString() };
+    this.pagina.set(nueva);
+    this.publicarAcciones(nueva); // «Última edición» al día
   }
 
   /** Migas y menú «⋯» de la topbar. */
   private publicarTopbar(p: WikiPagina): void {
     const ruta = p.ruta.at(-1)?.id === p.id ? p.ruta : [...p.ruta, { id: p.id, titulo: p.titulo, icono: p.icono }];
     this.store.migas.set(ruta);
+    this.publicarAcciones(p);
+  }
+
+  /** Menú «⋯» de la topbar con la autoría al final. */
+  private publicarAcciones(p: WikiPagina): void {
     const extra: ActionsMenuItem[] = this.esAdmin()
       ? [{ label: 'Ancho completo', icon: 'maximize', checked: p.anchoCompleto, action: () => this.anchoCompleto(!this.pagina()?.anchoCompleto) }]
       : [];
     const items = this.acciones.menu(p.id, extra);
-    this.autoria().forEach((label, i) => items.push({ label, disabled: true, separatorBefore: i === 0, action: () => undefined }));
+    autoria(p).forEach((label, i) => items.push({ label, info: true, separatorBefore: i === 0, action: () => undefined }));
     this.store.accionesPagina.set(items);
   }
 
@@ -167,7 +175,7 @@ export class WikiPage implements OnDestroy {
       this.store.parchearNodo(p.id, parche);
       this.store.migas.update((m) => m.map((x) => (x.id === p.id ? { ...x, ...parche } : x)));
     }
-    if ('anchoCompleto' in cambios) this.publicarTopbar(nueva);
+    if ('anchoCompleto' in cambios) this.publicarAcciones(nueva);
   }
 
   protected alEscribirTitulo(el: HTMLElement): void {

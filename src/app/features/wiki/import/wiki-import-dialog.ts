@@ -22,6 +22,11 @@ const SONDEO_MS = 2000;
     .imp { width: min(560px, 94vw); }
     .imp-cuerpo { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px; }
     .imp-cuerpo h1 { font-size: 18px; font-weight: 600; }
+    .imp-archivo { padding: 14px; border: 1px dashed var(--wiki-borde); border-radius: 8px; font-size: 14px; color: var(--wiki-suave); }
+    .imp-archivo::file-selector-button {
+      margin-inline-end: 12px; padding: 6px 12px; border: 0; border-radius: 6px;
+      background: var(--wiki-azul); color: #fff; font: inherit; font-weight: 500; cursor: pointer;
+    }
     .imp-pie { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 24px 18px; }
     .imp-barra { height: 6px; border-radius: 3px; background: var(--wiki-hover); overflow: hidden; }
     .imp-barra > div { height: 100%; background: var(--wiki-azul); transition: width 0.2s; }
