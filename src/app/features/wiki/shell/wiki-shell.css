@@ -132,11 +132,12 @@ app-wiki-shell {
   background: none;
   border: 0;
 }
-.wiki-btn:hover { background: var(--wiki-hover); color: var(--wiki-texto); }
+.wiki-btn:not(:disabled):hover { background: var(--wiki-hover); color: var(--wiki-texto); }
 .wiki-btn:focus-visible { outline: 2px solid var(--wiki-azul); outline-offset: 1px; }
 .wiki-btn-icono { width: 28px; padding: 0; justify-content: center; }
 .wiki-btn-azul { background: var(--wiki-azul); color: #fff; }
-.wiki-btn-azul:hover { background: #0077d4; color: #fff; }
+.wiki-btn-azul:not(:disabled):hover { background: #0077d4; color: #fff; }
+.wiki-btn:disabled { opacity: 0.45; cursor: default; }
 
 .wiki-icono-emoji { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; line-height: 1; }
 

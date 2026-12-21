@@ -1,3 +1,6 @@
+/* El host no ocupa celda en la cuadrícula del shell */
+:host { display: contents; }
+
 .buscar {
   width: min(640px, 94vw);
   margin-top: 12vh;
