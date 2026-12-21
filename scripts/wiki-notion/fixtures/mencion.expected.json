@@ -1,0 +1,180 @@
+{
+  "contenido": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Lee el "
+          },
+          {
+            "type": "pageMention",
+            "attrs": {
+              "paginaId": null,
+              "notionId": "aaaaaaaa-0000-4000-8000-000000000002",
+              "titulo": "Manual de uso"
+            }
+          },
+          {
+            "type": "text",
+            "text": " antes de empezar."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "pageMention",
+            "attrs": {
+              "paginaId": null,
+              "notionId": "aaaaaaaa-0000-4000-8000-000000000003",
+              "titulo": "Guía interna"
+            }
+          },
+          {
+            "type": "text",
+            "text": " y "
+          },
+          {
+            "type": "pageMention",
+            "attrs": {
+              "paginaId": null,
+              "notionId": "cccccccc-0000-4000-8000-000000000003",
+              "titulo": "Proyectos"
+            }
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "@Persona Uno → pendiente de revisar el 15/02/2026"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "listItem",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Ver "
+                  },
+                  {
+                    "type": "text",
+                    "marks": [
+                      {
+                        "type": "link",
+                        "attrs": {
+                          "href": "/wiki/notion/aaaaaaaa-0000-4000-8000-000000000003",
+                          "target": "_blank",
+                          "rel": "noopener noreferrer",
+                          "class": null,
+                          "title": null
+                        }
+                      }
+                    ],
+                    "text": "la guía"
+                  },
+                  {
+                    "type": "text",
+                    "text": " y la omitida"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Enlace a "
+                  },
+                  {
+                    "type": "text",
+                    "marks": [
+                      {
+                        "type": "link",
+                        "attrs": {
+                          "href": "https://app.notion.com/p/eeeeeeee000040008000000000000003",
+                          "target": "_blank",
+                          "rel": "noopener noreferrer",
+                          "class": null,
+                          "title": null
+                        }
+                      }
+                    ],
+                    "text": "otra página"
+                  },
+                  {
+                    "type": "text",
+                    "text": " y a "
+                  },
+                  {
+                    "type": "text",
+                    "marks": [
+                      {
+                        "type": "link",
+                        "attrs": {
+                          "href": "https://example.com/",
+                          "target": "_blank",
+                          "rel": "noopener noreferrer",
+                          "class": null,
+                          "title": null
+                        }
+                      }
+                    ],
+                    "text": "la web"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "noConvertidos": [],
+  "enlacesExternos": [
+    "https://app.notion.com/p/eeeeeeee000040008000000000000003"
+  ],
+  "archivos": []
+}

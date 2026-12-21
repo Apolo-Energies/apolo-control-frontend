@@ -1,0 +1,125 @@
+<button #btnFiltro type="button" class="wiki-btn" [class.activo]="filtros().length" aria-haspopup="dialog"
+  [attr.aria-expanded]="abierto() === 'filtro'" (click)="abrir(popFiltro, $event)">
+  <ui-icon name="filter" [size]="14" /> Filtro@if (filtros().length) { <span class="num">{{ filtros().length }}</span> }
+</button>
+<button type="button" class="wiki-btn" [class.activo]="orden().length" aria-haspopup="dialog"
+  [attr.aria-expanded]="abierto() === 'orden'" (click)="abrir(popOrden, $event)">
+  <ui-icon name="arrow-up-down" [size]="14" /> Ordenar@if (orden().length) { <span class="num">{{ orden().length }}</span> }
+</button>
+@if (esTablero()) {
+  <button type="button" class="wiki-btn" aria-haspopup="dialog" [attr.aria-expanded]="abierto() === 'agrupar'" (click)="abrir(popAgrupar, $event)">
+    <ui-icon name="kanban" [size]="14" /> Agrupar
+  </button>
+}
+<button type="button" class="wiki-btn wiki-btn-icono" aria-haspopup="dialog" aria-label="Propiedades visibles" title="Propiedades visibles"
+  [attr.aria-expanded]="abierto() === 'propiedades'" (click)="abrir(popPropiedades, $event)">
+  <ui-icon name="sliders" [size]="16" />
+</button>
+@if (ctx.editable()) {
+  <button type="button" class="wiki-btn wiki-btn-azul nueva" (click)="ctx.nuevaFila({}, true)">Nueva</button>
+}
+
+<!-- Filtros -->
+<div #popFiltro popover="auto" class="wiki-pop pop" role="dialog" aria-label="Filtros" (toggle)="alCambiar($event, 'filtro')">
+  @if (!ctx.editable()) { <p class="aviso">Los filtros solo se aplican para ti y no se guardan.</p> }
+  @for (f of filtros(); track $index; let i = $index) {
+    @let p = prop(f.propiedadId);
+    <div class="regla">
+      <select class="wiki-input" aria-label="Propiedad" (change)="cambiarPropiedadFiltro(i, $any($event.target).value)">
+        @for (x of ctx.propiedades(); track x.id) { <option [value]="x.id" [selected]="x.id === f.propiedadId">{{ x.nombre }}</option> }
+      </select>
+      @if (p) {
+        <select class="wiki-input" aria-label="Condición" (change)="cambiarOperador(i, $any($event.target).value)">
+          @for (op of operadoresDe(p.tipo); track op) { <option [value]="op" [selected]="op === f.operador">{{ operadores[op] }}</option> }
+        </select>
+        @if (!sinValor(f.operador)) {
+          @if (conOpciones(p.tipo)) {
+            <select class="wiki-input" aria-label="Valor" (change)="cambiarValor(i, $any($event.target).value || null)">
+              <option value="">Elige una opción</option>
+              @for (o of opciones(p); track o.id) { <option [value]="o.id" [selected]="o.id === textoFiltro(f) || o.nombre === textoFiltro(f)">{{ o.nombre }}</option> }
+            </select>
+          } @else if (p.tipo === 'numero') {
+            <input class="wiki-input" type="number" aria-label="Valor" [value]="textoFiltro(f)"
+              (input)="cambiarValor(i, $any($event.target).value === '' ? null : +$any($event.target).value)" />
+          } @else if (p.tipo === 'fecha' || p.tipo === 'creado_el' || p.tipo === 'editado_el') {
+            <input class="wiki-input" type="date" aria-label="Valor" [value]="textoFiltro(f)" (change)="cambiarValor(i, $any($event.target).value || null)" />
+          } @else {
+            <input class="wiki-input" type="text" aria-label="Valor" placeholder="Escribe un valor…" [value]="textoFiltro(f)"
+              (input)="cambiarValor(i, $any($event.target).value)" />
+          }
+        } @else {
+          <span></span>
+        }
+      } @else {
+        <span></span><span></span>
+      }
+      <button type="button" class="wiki-btn wiki-btn-icono" aria-label="Quitar filtro" (click)="quitarFiltro(i)">
+        <ui-icon name="trash" [size]="14" />
+      </button>
+    </div>
+  } @empty {
+    <p class="wiki-pop-titulo">No hay filtros en esta vista.</p>
+  }
+  <button type="button" class="wiki-opcion" (click)="anadirFiltro()"><ui-icon name="plus" [size]="16" /> Añadir filtro</button>
+</div>
+
+<!-- Orden -->
+<div #popOrden popover="auto" class="wiki-pop pop" role="dialog" aria-label="Orden" (toggle)="alCambiar($event, 'orden')">
+  @if (!ctx.editable()) { <p class="aviso">El orden solo se aplica para ti y no se guarda.</p> }
+  @for (o of orden(); track $index; let i = $index; let primero = $first; let ultimo = $last) {
+    <div class="regla orden">
+      <select class="wiki-input" aria-label="Propiedad" (change)="ponerOrden(i, { propiedadId: $any($event.target).value, dir: o.dir })">
+        @for (x of ctx.propiedades(); track x.id) { <option [value]="x.id" [selected]="x.id === o.propiedadId">{{ x.nombre }}</option> }
+      </select>
+      <select class="wiki-input" aria-label="Dirección" [value]="o.dir" (change)="ponerOrden(i, { propiedadId: o.propiedadId, dir: $any($event.target).value })">
+        <option value="asc">Ascendente</option>
+        <option value="desc">Descendente</option>
+      </select>
+      <button type="button" class="wiki-btn wiki-btn-icono" aria-label="Subir" [disabled]="primero" (click)="moverOrden(i, -1)"><ui-icon name="chevron-up" [size]="14" /></button>
+      <button type="button" class="wiki-btn wiki-btn-icono" aria-label="Bajar" [disabled]="ultimo" (click)="moverOrden(i, 1)"><ui-icon name="chevron-down" [size]="14" /></button>
+      <button type="button" class="wiki-btn wiki-btn-icono" aria-label="Quitar orden" (click)="quitarOrden(i)"><ui-icon name="trash" [size]="14" /></button>
+    </div>
+  } @empty {
+    <p class="wiki-pop-titulo">Sin orden: las filas van en su orden manual.</p>
+  }
+  <button type="button" class="wiki-opcion" [disabled]="orden().length >= ctx.propiedades().length" (click)="anadirOrden()">
+    <ui-icon name="plus" [size]="16" /> Añadir orden
+  </button>
+  @if (orden().length) {
+    <button type="button" class="wiki-opcion" (click)="ctx.cambiarConfig({ orden: [] })"><ui-icon name="trash" [size]="16" /> Quitar el orden</button>
+  }
+</div>
+
+<!-- Propiedades visibles -->
+<div #popPropiedades popover="auto" class="wiki-pop pop estrecho" role="dialog" aria-label="Propiedades visibles" (toggle)="alCambiar($event, 'propiedades')">
+  <div class="cab">
+    <span class="wiki-pop-titulo">Propiedades</span>
+    <button type="button" class="wiki-btn" (click)="mostrarTodas(listaPropiedades().length !== ctx.columnas().length - 1)">
+      {{ listaPropiedades().length !== ctx.columnas().length - 1 ? 'Mostrar todas' : 'Ocultar todas' }}
+    </button>
+  </div>
+  @for (x of listaPropiedades(); track x.p.id) {
+    <label class="wiki-opcion visible">
+      <ui-icon [name]="icono(x.p.tipo)" [size]="16" />
+      <span class="nombre">{{ x.p.nombre }}</span>
+      <input type="checkbox" switch [checked]="x.visible" (change)="alternarVisible(x.p, $any($event.target).checked)" />
+    </label>
+  } @empty {
+    <p class="wiki-pop-titulo">Solo hay título.</p>
+  }
+</div>
+
+<!-- Agrupar (tablero) -->
+<div #popAgrupar popover="auto" class="wiki-pop pop estrecho" role="dialog" aria-label="Agrupar" (toggle)="alCambiar($event, 'agrupar')">
+  <label class="campo">
+    <span>Agrupar por</span>
+    <select class="wiki-input" (change)="agruparPor($any($event.target).value)">
+      @for (p of agrupables(); track p.id) { <option [value]="p.id" [selected]="p.id === agrupacion()?.id">{{ p.nombre }}</option> }
+      @if (!agrupables().length) { <option value="">Sin propiedades de selección</option> }
+    </select>
+  </label>
+  <label class="wiki-opcion visible">
+    <span class="nombre">Ocultar grupos vacíos</span>
+    <input type="checkbox" switch [checked]="!!ctx.config().ocultarGruposVacios" (change)="ctx.cambiarConfig({ ocultarGruposVacios: $any($event.target).checked })" />
+  </label>
+</div>

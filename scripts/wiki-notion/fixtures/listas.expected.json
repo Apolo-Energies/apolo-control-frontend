@@ -1,0 +1,342 @@
+{
+  "contenido": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "orderedList",
+        "attrs": {
+          "color": null,
+          "start": 1,
+          "type": null
+        },
+        "content": [
+          {
+            "type": "listItem",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "¿Responde?"
+                  }
+                ]
+              },
+              {
+                "type": "orderedList",
+                "attrs": {
+                  "color": null,
+                  "start": 1,
+                  "type": null
+                },
+                "content": [
+                  {
+                    "type": "listItem",
+                    "attrs": {
+                      "color": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "color": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sí"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "attrs": {
+                      "color": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "color": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "No: contactar (flujo de 5 llamadas)"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "¿Paga?"
+                  }
+                ]
+              },
+              {
+                "type": "orderedList",
+                "attrs": {
+                  "color": null,
+                  "start": 1,
+                  "type": null
+                },
+                "content": [
+                  {
+                    "type": "listItem",
+                    "attrs": {
+                      "color": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "color": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Sí"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "attrs": {
+                      "color": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "color": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "No: ¿En qué estado está?"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": null
+        }
+      },
+      {
+        "type": "bulletList",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "listItem",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Rellenar:"
+                  },
+                  {
+                    "type": "hardBreak"
+                  },
+                  {
+                    "type": "text",
+                    "text": "🔹 "
+                  },
+                  {
+                    "type": "text",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "CUPS"
+                  },
+                  {
+                    "type": "hardBreak"
+                  },
+                  {
+                    "type": "text",
+                    "text": "🔹 "
+                  },
+                  {
+                    "type": "text",
+                    "marks": [
+                      {
+                        "type": "bold"
+                      }
+                    ],
+                    "text": "Datos del cliente"
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "listItem",
+                    "attrs": {
+                      "color": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "color": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Teléfono"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "attrs": {
+                      "color": null
+                    },
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "attrs": {
+                          "color": null
+                        },
+                        "content": [
+                          {
+                            "type": "text",
+                            "text": "Correo"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "blockquote",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "italic"
+                  }
+                ],
+                "text": "Ejemplo: "
+              },
+              {
+                "type": "text",
+                "text": "texto citado"
+              },
+              {
+                "type": "hardBreak"
+              },
+              {
+                "type": "text",
+                "text": "segunda línea"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "blockquote",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Hola, ¿[Nombre]?"
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Te llamo de la empresa."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "noConvertidos": [],
+  "enlacesExternos": [],
+  "archivos": []
+}

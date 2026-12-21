@@ -1,0 +1,89 @@
+@if (plegada()) {
+  <button type="button" class="wiki-btn wiki-btn-icono wiki-desplegar" (click)="alternarPlegada()"
+    aria-label="Mostrar la barra lateral de la Wiki" title="Mostrar barra lateral">
+    <ui-icon name="menu" [size]="18" />
+  </button>
+} @else {
+  <aside class="wiki-lateral" aria-label="Páginas de la Wiki">
+    <div class="wiki-lateral-cabecera">
+      <span class="wiki-lateral-titulo"><ui-icon name="book-open" [size]="16" /> Wiki</span>
+      <button type="button" class="wiki-btn wiki-btn-icono" (click)="alternarPlegada()"
+        aria-label="Ocultar la barra lateral" title="Ocultar barra lateral">
+        <ui-icon name="chevrons-left" [size]="16" />
+      </button>
+    </div>
+
+    <button type="button" class="wiki-lateral-accion" (click)="store.abrirBuscador()?.()">
+      <ui-icon name="search" [size]="16" /> Buscar <kbd class="wiki-opcion-atajo">⌘K</kbd>
+    </button>
+
+    <nav class="wiki-arbol" #arbol [attr.data-drop]="drag.marcador() ? '' : null"
+      [style.--drop-y.px]="drag.marcador()?.y" [style.--drop-x.px]="drag.marcador()?.x"
+      [style.--drop-w.px]="drag.marcador()?.w" aria-label="Árbol de páginas">
+      <ul role="list">
+        <ng-container *ngTemplateOutlet="nivel; context: { $implicit: hijos(null), nivel: 0 }" />
+      </ul>
+      @if (store.cargado() && !store.raices().length) {
+        <p class="wiki-arbol-vacio">Aún no hay páginas.</p>
+      }
+    </nav>
+
+    <div class="wiki-lateral-pie">
+      @if (store.esAdmin()) {
+        <button type="button" class="wiki-lateral-accion" (click)="acciones.crear(null)">
+          <ui-icon name="plus" [size]="16" /> Nueva página
+        </button>
+        <app-wiki-trash-panel />
+        <app-wiki-import-dialog />
+      }
+    </div>
+  </aside>
+  <div class="wiki-resize" role="separator" tabindex="0" aria-orientation="vertical"
+    aria-label="Ancho de la barra lateral" [attr.aria-valuenow]="ancho()" [attr.aria-valuemin]="ANCHO_MIN"
+    [attr.aria-valuemax]="ANCHO_MAX" (pointerdown)="empezarResize($event)" (keydown)="teclaResize($event)"></div>
+}
+
+<app-wiki-move-dialog />
+
+<ng-template #nivel let-nodos let-nivel="nivel">
+  @for (n of nodos; track n.id) {
+    <li>
+      <div class="wiki-fila" [class.actual]="store.actual() === n.id"
+        [class.destino-dentro]="drag.dentroDe() === n.id" [class.arrastrando]="drag.arrastrando() === n.id"
+        [style.padding-inline-start.px]="8 + nivel * 12" [attr.data-fila-id]="n.id"
+        (pointerdown)="drag.empezar($event, n)">
+        <button type="button" class="wiki-fila-flecha" [class.abierta]="abierto(n.id)"
+          [attr.aria-expanded]="n.tieneHijos ? abierto(n.id) : null"
+          [attr.aria-label]="(abierto(n.id) ? 'Plegar ' : 'Desplegar ') + (n.titulo || sinTitulo)"
+          [disabled]="!n.tieneHijos" tabindex="-1" (click)="store.alternar(n.id)">
+          <ui-icon name="chevron-right" [size]="14" />
+        </button>
+        @if (renombrando() === n.id) {
+          <input class="wiki-input wiki-fila-renombrar" [value]="n.titulo" aria-label="Nuevo título"
+            (keydown)="teclaRenombrar($event, n)" (blur)="renombrar(n, $any($event.target).value)" wikiAutofocus />
+        } @else {
+          <a class="wiki-fila-enlace" [routerLink]="['/wiki', n.id]" [attr.data-id]="n.id" draggable="false"
+            [attr.aria-current]="store.actual() === n.id ? 'page' : null" (keydown)="teclaFila($event, n)">
+            <wiki-icono [icono]="n.icono" [size]="18" [baseDatos]="n.esBaseDatos" />
+            <span class="wiki-fila-titulo">{{ n.titulo || sinTitulo }}</span>
+          </a>
+          <span class="wiki-fila-acciones">
+            <app-actions-menu [items]="menusPorId().get(n.id) ?? []" [label]="'Acciones de ' + (n.titulo || sinTitulo)"
+              [iconOnly]="true" triggerClass="wiki-btn wiki-btn-icono wiki-fila-boton" />
+            @if (store.esAdmin()) {
+              <button type="button" class="wiki-btn wiki-btn-icono wiki-fila-boton"
+                [attr.aria-label]="'Añadir subpágina en ' + (n.titulo || sinTitulo)" (click)="acciones.crear(n.id)">
+                <ui-icon name="plus" [size]="14" />
+              </button>
+            }
+          </span>
+        }
+      </div>
+      @if (n.tieneHijos && abierto(n.id)) {
+        <ul role="list">
+          <ng-container *ngTemplateOutlet="nivel; context: { $implicit: hijos(n.id), nivel: nivel + 1 }" />
+        </ul>
+      }
+    </li>
+  }
+</ng-template>

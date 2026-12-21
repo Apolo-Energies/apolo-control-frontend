@@ -39,6 +39,8 @@ export class ActionsMenu {
   readonly tone = input<StatusTone | null>(null);
   /** Nombre accesible del disparador si el texto visible no basta (p. ej. «Estado del impago: Impagada»). */
   readonly ariaLabel = input<string | null>(null);
+  /** Clase del disparador en lugar de la de botón por defecto. */
+  readonly triggerClass = input<string | null>(null);
 
   protected readonly id = `actions-menu-${++seq}`;
   protected readonly conCommand = CON_COMMAND;

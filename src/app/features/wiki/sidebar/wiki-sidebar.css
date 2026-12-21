@@ -1,0 +1,141 @@
+:host {
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+.wiki-lateral {
+  display: flex;
+  flex-direction: column;
+  width: var(--wiki-sidebar-w);
+  height: 100%;
+  background: var(--wiki-lateral);
+  color: var(--wiki-suave);
+  font-size: 14px;
+}
+
+.wiki-desplegar { margin: 8px 0 0 8px; }
+
+.wiki-lateral-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 45px;
+  padding: 0 8px 0 14px;
+}
+.wiki-lateral-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--wiki-texto);
+  font-weight: 600;
+}
+
+
+.wiki-arbol {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 4px 16px;
+}
+.wiki-arbol ul { margin: 0; padding: 0; list-style: none; }
+.wiki-arbol-vacio { padding: 8px 14px; }
+
+.wiki-fila {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding-inline-end: 4px;
+  border-radius: 6px;
+  color: var(--wiki-suave);
+  touch-action: pan-y;
+}
+.wiki-fila:hover { background: var(--wiki-hover); }
+.wiki-fila.actual { background: var(--wiki-activo); color: var(--wiki-texto); font-weight: 500; }
+.wiki-fila.destino-dentro { background: var(--wiki-seleccion); box-shadow: inset 0 0 0 2px var(--wiki-azul); }
+.wiki-fila.arrastrando { opacity: 0.45; }
+
+.wiki-fila-flecha {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--wiki-suave);
+  cursor: pointer;
+}
+.wiki-fila-flecha:hover:not(:disabled) { background: var(--wiki-activo); }
+.wiki-fila-flecha:disabled { visibility: hidden; }
+.wiki-fila-flecha ui-icon { transition: rotate 0.12s; }
+.wiki-fila-flecha.abierta ui-icon { rotate: 90deg; }
+
+.wiki-fila-enlace {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-inline-start: 2px;
+  color: inherit;
+  text-decoration: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wiki-fila-enlace:focus-visible { outline: 2px solid var(--wiki-azul); outline-offset: -2px; border-radius: 4px; }
+.wiki-fila-titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.wiki-fila-acciones {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.wiki-fila:hover .wiki-fila-acciones,
+.wiki-fila:focus-within .wiki-fila-acciones,
+.wiki-fila-acciones:has([aria-expanded='true']) { display: flex; }
+.wiki-fila-boton { width: 22px; height: 22px; }
+
+.wiki-fila-renombrar { height: 26px; margin-inline-start: 4px; }
+
+.wiki-lateral-pie {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0 10px;
+  border-top: 1px solid var(--wiki-borde);
+}
+
+.wiki-resize {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -3px;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 2;
+}
+.wiki-resize:hover,
+.wiki-resize:focus-visible { background: var(--wiki-borde); outline: none; }
+
+/* Marcador de destino al arrastrar (entre filas) */
+.wiki-arbol[data-drop]::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--drop-y) - 1px);
+  left: var(--drop-x);
+  width: var(--drop-w);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--wiki-azul);
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .wiki-arbol[data-drop]::after { background: Highlight; }
+}

@@ -1,0 +1,123 @@
+<div #pop popover="auto" class="wiki-pop prop-menu" (toggle)="alCambiar($event)" [attr.aria-label]="prop() ? 'Propiedad ' + prop()!.nombre : null">
+  @if (prop(); as p) {
+    @switch (panel()) {
+      @case ('principal') {
+        @if (admin()) {
+          <div class="cabecera">
+            <button type="button" class="wiki-btn wiki-btn-icono tipo" [disabled]="p.tipo === 'titulo'"
+              [attr.aria-label]="'Tipo: ' + nombreTipo(p.tipo)" [title]="nombreTipo(p.tipo)" (click)="irA('tipos')">
+              <ui-icon [name]="icono(p.tipo)" [size]="16" />
+            </button>
+            <input #nombre class="wiki-input" type="text" aria-label="Nombre de la propiedad" [value]="p.nombre"
+              (change)="renombrar(nombre.value)" (keydown)="teclaNombre($event, nombre)" />
+          </div>
+          @if (p.tipo === 'numero') {
+            <label class="formato">
+              <span>Formato</span>
+              <select class="wiki-input" [value]="p.config.formato ?? 'numero'" (change)="cambiarFormato($any($event.target).value)">
+                <option value="numero">Número</option>
+                <option value="euro">Euro</option>
+                <option value="porcentaje">Porcentaje</option>
+              </select>
+            </label>
+          }
+        }
+        <div class="menu" focusgroup="menu nomemory" [attr.aria-label]="p.nombre" (keydown)="teclaMenu($event)">
+          @if (admin() && conOpciones(p.tipo)) {
+            <button type="button" class="wiki-opcion" (click)="irA('opciones')">
+              <ui-icon name="list" [size]="16" /> Editar opciones <ui-icon class="fin" name="chevron-right" [size]="14" />
+            </button>
+          }
+          @if (admin() && p.tipo !== 'titulo') {
+            <button type="button" class="wiki-opcion" (click)="irA('tipos')">
+              <ui-icon [name]="icono(p.tipo)" [size]="16" /> Tipo
+              <span class="wiki-opcion-atajo">{{ nombreTipo(p.tipo) }}</span> <ui-icon name="chevron-right" [size]="14" />
+            </button>
+          }
+          <button type="button" class="wiki-opcion" [class.separado]="admin()" (click)="ordenar('asc')">
+            <ui-icon name="arrow-up" [size]="16" /> Ordenar ascendente
+          </button>
+          <button type="button" class="wiki-opcion" (click)="ordenar('desc')">
+            <ui-icon name="arrow-down" [size]="16" /> Ordenar descendente
+          </button>
+          <button type="button" class="wiki-opcion" (click)="filtrar()">
+            <ui-icon name="filter" [size]="16" /> Filtrar
+          </button>
+          @if (p.tipo !== 'titulo') {
+            <button type="button" class="wiki-opcion" (click)="ocultar()">
+              <ui-icon name="eye-off" [size]="16" /> Ocultar en la vista
+            </button>
+          }
+          @if (admin() && p.tipo !== 'titulo') {
+            <button type="button" class="wiki-opcion separado" [disabled]="indice() <= 0" (click)="mover(-1)">
+              <ui-icon name="chevron-left" [size]="16" /> Mover a la izquierda
+            </button>
+            <button type="button" class="wiki-opcion" [disabled]="indice() < 0 || indice() >= numColumnas() - 1" (click)="mover(1)">
+              <ui-icon name="chevron-right" [size]="16" /> Mover a la derecha
+            </button>
+          }
+          @if (admin()) {
+            @if (p.tipo !== 'titulo') {
+              <button type="button" class="wiki-opcion separado" (click)="insertar('izquierda')">
+                <ui-icon name="plus" [size]="16" /> Insertar a la izquierda
+              </button>
+            }
+            <button type="button" class="wiki-opcion" [class.separado]="p.tipo === 'titulo'" (click)="insertar('derecha')">
+              <ui-icon name="plus" [size]="16" /> Insertar a la derecha
+            </button>
+            @if (p.tipo !== 'titulo') {
+              <button type="button" class="wiki-opcion separado peligro" (click)="borrar()">
+                <ui-icon name="trash" [size]="16" /> Borrar propiedad
+              </button>
+            }
+          }
+        </div>
+      }
+
+      @case ('tipos') {
+        <button type="button" class="wiki-opcion volver" (click)="irA('principal')">
+          <ui-icon name="chevron-left" [size]="16" /> Tipo de «{{ p.nombre }}»
+        </button>
+        <div class="menu" focusgroup="menu nomemory" aria-label="Tipo de propiedad" (keydown)="teclaMenu($event)">
+          @for (t of tipos; track t.tipo) {
+            <button type="button" class="wiki-opcion" role="menuitemradio" [attr.aria-checked]="t.tipo === p.tipo" (click)="cambiarTipo(t.tipo)">
+              <ui-icon [name]="t.icono" [size]="16" /> {{ t.nombre }}
+              @if (t.tipo === p.tipo) { <ui-icon class="fin" name="check" [size]="14" /> }
+            </button>
+          }
+        </div>
+      }
+
+      @case ('opciones') {
+        <button type="button" class="wiki-opcion volver" (click)="irA('principal')">
+          <ui-icon name="chevron-left" [size]="16" /> Opciones de «{{ p.nombre }}»
+        </button>
+        <input #nueva class="wiki-input anadir" type="text" placeholder="Añadir una opción y pulsar Intro" aria-label="Nueva opción"
+          (keydown.enter)="anadirOpcion(nueva)" />
+        <ul class="opciones">
+          @for (o of opciones(); track o.id; let i = $index; let ultimo = $last) {
+            <li class="opcion">
+              <span class="punto" [style.background]="color(o.color)" aria-hidden="true"></span>
+              <input #n class="wiki-input" type="text" [value]="o.nombre" [attr.aria-label]="'Nombre de la opción ' + o.nombre"
+                (change)="renombrarOpcion(o, n.value)" (keydown.enter)="renombrarOpcion(o, n.value)" />
+              <select class="wiki-input color" [attr.aria-label]="'Color de ' + o.nombre" (change)="colorOpcion(o, $any($event.target).value)">
+                @for (c of colores; track c.color) { <option [value]="c.color" [selected]="c.color === o.color">{{ c.nombre }}</option> }
+              </select>
+              <button type="button" class="wiki-btn wiki-btn-icono" [disabled]="i === 0" [attr.aria-label]="'Subir ' + o.nombre" (click)="moverOpcion(i, -1)">
+                <ui-icon name="chevron-up" [size]="14" />
+              </button>
+              <button type="button" class="wiki-btn wiki-btn-icono" [disabled]="ultimo" [attr.aria-label]="'Bajar ' + o.nombre" (click)="moverOpcion(i, 1)">
+                <ui-icon name="chevron-down" [size]="14" />
+              </button>
+              <button type="button" class="wiki-btn wiki-btn-icono" [attr.aria-label]="'Borrar ' + o.nombre" (click)="borrarOpcion(o)">
+                <ui-icon name="trash" [size]="14" />
+              </button>
+            </li>
+          } @empty {
+            <li class="wiki-pop-titulo">Sin opciones</li>
+          }
+        </ul>
+      }
+    }
+  }
+</div>

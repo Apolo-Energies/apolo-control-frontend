@@ -1,0 +1,32 @@
+{
+  "paginas": {
+    "aaaaaaaa-0000-4000-8000-000000000001": "Proceso de ejemplo",
+    "aaaaaaaa-0000-4000-8000-000000000002": "Manual de uso",
+    "aaaaaaaa-0000-4000-8000-000000000003": "Guía interna"
+  },
+  "omitidas": {
+    "bbbbbbbb-0000-4000-8000-000000000001": "Página omitida"
+  },
+  "bases": {
+    "cccccccc-0000-4000-8000-000000000001": {
+      "titulo": "Tareas",
+      "enLinea": true
+    },
+    "cccccccc-0000-4000-8000-000000000002": {
+      "titulo": "Vista de tareas",
+      "enLinea": true,
+      "original": "cccccccc-0000-4000-8000-000000000001",
+      "vista": "cccccccc-0000-4000-8000-0000000000f2"
+    },
+    "cccccccc-0000-4000-8000-000000000003": {
+      "titulo": "Proyectos",
+      "enLinea": false
+    }
+  },
+  "usuarios": {
+    "dddddddd-0000-4000-8000-000000000001": "Persona Uno"
+  },
+  "bloques": {
+    "aaaaaaaa-0000-4000-8000-00000000000c": "bloques/aaaaaaaa-0000-4000-8000-00000000000c.md"
+  }
+}

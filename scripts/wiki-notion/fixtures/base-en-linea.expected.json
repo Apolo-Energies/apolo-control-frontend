@@ -1,0 +1,63 @@
+{
+  "contenido": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "databaseBlock",
+        "attrs": {
+          "baseDatosId": null,
+          "baseDatosNotionId": "cccccccc-0000-4000-8000-000000000001",
+          "vistaId": null,
+          "titulo": "Tareas"
+        }
+      },
+      {
+        "type": "databaseBlock",
+        "attrs": {
+          "baseDatosId": null,
+          "baseDatosNotionId": "cccccccc-0000-4000-8000-000000000001",
+          "vistaId": null,
+          "titulo": "Vista de tareas",
+          "vistaNotionId": "cccccccc-0000-4000-8000-0000000000f2"
+        }
+      },
+      {
+        "type": "pageLink",
+        "attrs": {
+          "paginaId": null,
+          "notionId": "cccccccc-0000-4000-8000-000000000003",
+          "titulo": "Proyectos"
+        }
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "https://app.notion.com/p/eeeeeeee000040008000000000000002",
+                  "target": "_blank",
+                  "rel": "noopener noreferrer",
+                  "class": null,
+                  "title": null
+                }
+              }
+            ],
+            "text": "Página de Notion"
+          }
+        ]
+      }
+    ]
+  },
+  "noConvertidos": [],
+  "enlacesExternos": [
+    "https://app.notion.com/p/eeeeeeee000040008000000000000002"
+  ],
+  "archivos": []
+}

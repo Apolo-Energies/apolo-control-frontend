@@ -144,6 +144,11 @@ export const routes: Routes = [
         path: 'tasks',
         loadComponent: () => import('./features/tasks/tasks').then((m) => m.Tasks),
       },
+      // ── Wiki ──
+      {
+        path: 'wiki',
+        loadChildren: () => import('./features/wiki/wiki.routes').then((m) => m.WIKI_ROUTES),
+      },
       // ── Cobros / Gestión de Impagos ──
       {
         path: 'collections/estadisticas',

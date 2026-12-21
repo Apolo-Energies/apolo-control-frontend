@@ -1,0 +1,44 @@
+{
+  "contenido": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "image",
+        "attrs": {
+          "src": null,
+          "archivoId": null,
+          "archivoNotionId": "f0000000-0000-4000-8000-000000000001",
+          "ancho": null,
+          "leyenda": ""
+        }
+      },
+      {
+        "type": "image",
+        "attrs": {
+          "src": "https://images.example.com/foto.jpg",
+          "archivoId": null,
+          "archivoNotionId": null,
+          "ancho": null,
+          "leyenda": "Leyenda de la foto"
+        }
+      },
+      {
+        "type": "unsupported",
+        "attrs": {
+          "tipoNotion": "image",
+          "texto": ""
+        }
+      }
+    ]
+  },
+  "noConvertidos": [
+    "image"
+  ],
+  "enlacesExternos": [],
+  "archivos": [
+    {
+      "archivoNotionId": "f0000000-0000-4000-8000-000000000001",
+      "nombre": "Pizarra.png"
+    }
+  ]
+}

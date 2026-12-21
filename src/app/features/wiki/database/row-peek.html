@@ -1,0 +1,43 @@
+<dialog #dlg class="wiki-dialogo peek" closedby="any" aria-labelledby="wiki-peek-titulo" (close)="cerrar()" (keydown)="tecla($event)">
+  @if (fila(); as f) {
+    <div class="barra">
+      <button type="button" class="wiki-btn wiki-btn-icono" aria-label="Cerrar" title="Cerrar" (click)="cerrar()">
+        <ui-icon name="chevrons-right" [size]="18" />
+      </button>
+      <button type="button" class="wiki-btn wiki-btn-icono" aria-label="Abrir como página completa" title="Abrir como página completa"
+        (click)="ctx.abrirPagina(f.id)">
+        <ui-icon name="maximize" [size]="16" />
+      </button>
+      <button type="button" class="wiki-btn wiki-btn-icono" aria-label="Fila anterior" title="Fila anterior (Ctrl+↑)"
+        [disabled]="!hayAnterior()" (click)="ir(-1)">
+        <ui-icon name="chevron-up" [size]="18" />
+      </button>
+      <button type="button" class="wiki-btn wiki-btn-icono" aria-label="Fila siguiente" title="Fila siguiente (Ctrl+↓)"
+        [disabled]="!haySiguiente()" (click)="ir(1)">
+        <ui-icon name="chevron-down" [size]="18" />
+      </button>
+      <span class="espacio"></span>
+      <app-actions-menu [items]="menu()" [iconOnly]="true" label="Más acciones" triggerClass="wiki-btn wiki-btn-icono" />
+    </div>
+
+    <div class="cuerpo">
+      @if (f.icono) { <wiki-icono class="icono" [icono]="f.icono" [size]="56" /> }
+      @if (ctx.editable()) {
+        <textarea #t id="wiki-peek-titulo" class="titulo" rows="1" [placeholder]="sinTitulo" aria-label="Título"
+          [value]="f.titulo" (blur)="guardarTitulo(t.value)" (keydown)="teclaTitulo($event, t)"></textarea>
+      } @else {
+        <h1 id="wiki-peek-titulo" class="titulo">{{ f.titulo || sinTitulo }}</h1>
+      }
+
+      <wiki-propiedades-fila [baseDatosId]="ctx.baseId()" [valores]="f.propiedades" [filaId]="f.id" [editable]="ctx.editable()"
+        (cambio)="guardarPropiedades($event)" />
+
+      <div class="nota">
+        <p>El contenido de la fila se edita en su página.</p>
+        <button type="button" class="wiki-btn" (click)="ctx.abrirPagina(f.id)">
+          <ui-icon name="arrow-up-right" [size]="16" /> Abrir como página
+        </button>
+      </div>
+    </div>
+  }
+</dialog>

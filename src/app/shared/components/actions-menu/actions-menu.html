@@ -1,5 +1,5 @@
-<button #trigger type="button" [class]="tone() ? 'menu-badge-trigger' : 'btn btn-secondary'"
-  [class.btn-icon]="iconOnly() && !tone()"
+<button #trigger type="button" [class]="triggerClass() ?? (tone() ? 'menu-badge-trigger' : 'btn btn-secondary')"
+  [class.btn-icon]="iconOnly() && !tone() && !triggerClass()"
   [id]="id + '-trigger'" aria-haspopup="menu" [attr.aria-expanded]="abierto()"
   [attr.commandfor]="conCommand ? id : null" [attr.command]="conCommand ? 'toggle-popover' : null"
   [attr.popovertarget]="conCommand ? null : id"

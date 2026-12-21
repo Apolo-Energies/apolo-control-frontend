@@ -1,0 +1,79 @@
+<div #barra popover="manual" class="wiki-pop wiki-barra" role="toolbar" aria-label="Formato del texto"
+  (pointerdown)="$event.target === $event.currentTarget && $event.preventDefault()">
+  <button #bTipo type="button" class="wiki-barra-btn ancho" aria-haspopup="menu" [attr.aria-expanded]="submenu() === 'tipo'"
+    (pointerdown)="$event.preventDefault()" (click)="abrir('tipo', bTipo)">
+    {{ etiquetaTipo() }} <ui-icon name="chevron-down" [size]="12" />
+  </button>
+  <span class="wiki-barra-sep" aria-hidden="true"></span>
+  <button #bEnlace type="button" class="wiki-barra-btn ancho" [attr.aria-pressed]="!!activas()['link']" aria-haspopup="dialog"
+    (pointerdown)="$event.preventDefault()" (click)="abrir('enlace', bEnlace)">
+    <ui-icon name="link" [size]="15" /> Enlace
+  </button>
+  <span class="wiki-barra-sep" aria-hidden="true"></span>
+  <button type="button" class="wiki-barra-btn" aria-label="Negrita" title="Negrita (Ctrl+B)" [attr.aria-pressed]="!!activas()['bold']"
+    (pointerdown)="$event.preventDefault()" (click)="marca('bold')"><b>B</b></button>
+  <button type="button" class="wiki-barra-btn" aria-label="Cursiva" title="Cursiva (Ctrl+I)" [attr.aria-pressed]="!!activas()['italic']"
+    (pointerdown)="$event.preventDefault()" (click)="marca('italic')"><i class="font-serif">i</i></button>
+  <button type="button" class="wiki-barra-btn" aria-label="Subrayado" title="Subrayado (Ctrl+U)" [attr.aria-pressed]="!!activas()['underline']"
+    (pointerdown)="$event.preventDefault()" (click)="marca('underline')"><u>U</u></button>
+  <button type="button" class="wiki-barra-btn" aria-label="Tachado" title="Tachado (Ctrl+Mayús+S)" [attr.aria-pressed]="!!activas()['strike']"
+    (pointerdown)="$event.preventDefault()" (click)="marca('strike')"><s>S</s></button>
+  <button type="button" class="wiki-barra-btn" aria-label="Código" title="Código (Ctrl+E)" [attr.aria-pressed]="!!activas()['code']"
+    (pointerdown)="$event.preventDefault()" (click)="marca('code')"><ui-icon name="code" [size]="15" /></button>
+  <span class="wiki-barra-sep" aria-hidden="true"></span>
+  <button #bColor type="button" class="wiki-barra-btn ancho" aria-label="Color" aria-haspopup="menu" [attr.aria-expanded]="submenu() === 'color'"
+    (pointerdown)="$event.preventDefault()" (click)="abrir('color', bColor)">
+    <span class="wiki-color-muestra" [attr.data-color]="colorActual()">A</span> <ui-icon name="chevron-down" [size]="12" />
+  </button>
+</div>
+
+<div #popTipo popover="auto" class="wiki-pop wiki-submenu" (toggle)="alCerrarSub($event)">
+  <div class="wiki-pop-titulo">Convertir en</div>
+  <div role="menu" aria-label="Convertir en" focusgroup="menu nomemory">
+    @for (t of tipos; track t.tipo) {
+      <button type="button" role="menuitemradio" class="wiki-opcion" [attr.aria-checked]="t.tipo === tipo()" (click)="convertir(t.tipo)">
+        <span class="wiki-opcion-icono">
+          @if (t.icono) { <ui-icon [name]="t.icono" [size]="16" /> } @else { <span class="wiki-marca">{{ t.marca }}</span> }
+        </span>
+        {{ t.titulo }}
+        @if (t.tipo === tipo()) { <ui-icon class="ms-auto" name="check" [size]="14" /> }
+      </button>
+    }
+  </div>
+</div>
+
+<div #popColor popover="auto" class="wiki-pop wiki-submenu" (toggle)="alCerrarSub($event)">
+  <div role="menu" aria-label="Color" focusgroup="menu nomemory">
+    <div class="wiki-pop-titulo" role="presentation">Color del texto</div>
+    <button type="button" role="menuitemradio" class="wiki-opcion" [attr.aria-checked]="!colorActual()" (click)="color(null)">
+      <span class="wiki-color-muestra">A</span> Predeterminado
+    </button>
+    @for (c of colores; track c) {
+      <button type="button" role="menuitemradio" class="wiki-opcion" [attr.aria-checked]="colorActual() === c" (click)="color(c)">
+        <span class="wiki-color-muestra" [attr.data-color]="c">A</span> {{ nombresColor[c] }}
+      </button>
+    }
+    <div class="wiki-pop-titulo" role="presentation">Color de fondo</div>
+    @for (c of colores; track c) {
+      <button type="button" role="menuitemradio" class="wiki-opcion" [attr.aria-checked]="colorActual() === c + '_bg'" (click)="color(c + '_bg')">
+        <span class="wiki-color-muestra" [attr.data-color]="c + '_bg'">A</span> Fondo {{ nombresColor[c].toLowerCase() }}
+      </button>
+    }
+  </div>
+</div>
+
+<div #popEnlace popover="auto" class="wiki-pop wiki-submenu wiki-pop-enlace" (toggle)="alCerrarSub($event)">
+  @if (submenu() === 'enlace') {
+    <form (submit)="$event.preventDefault(); guardarEnlace(url.value)">
+      <label class="wiki-pop-titulo" for="wiki-enlace-url">Enlace</label>
+      <input #url id="wiki-enlace-url" class="wiki-input" type="text" inputmode="url" placeholder="Pega un enlace…"
+        [value]="enlaceActual()" wikiAutofocus />
+      <div class="wiki-pop-acciones">
+        @if (enlaceActual()) {
+          <button type="button" class="wiki-btn" (click)="guardarEnlace('')"><ui-icon name="trash" [size]="14" /> Quitar enlace</button>
+        }
+        <button type="submit" class="wiki-btn wiki-btn-azul">Aplicar</button>
+      </div>
+    </form>
+  }
+</div>

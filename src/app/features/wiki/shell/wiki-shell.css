@@ -1,0 +1,371 @@
+/* Wiki: tokens de Notion dentro del tema de Control + layout (sin encapsulación). */
+app-wiki-shell {
+  --wiki-sidebar-w: 240px;
+  --wiki-col: 708px;
+  --wiki-fuente: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', Helvetica,
+    'Apple Color Emoji', Arial, sans-serif, 'Segoe UI Emoji', 'Segoe UI Symbol';
+  --wiki-texto: rgb(55 53 47);
+  --wiki-suave: rgb(55 53 47 / 0.65);
+  --wiki-borde: rgb(55 53 47 / 0.09);
+  --wiki-hover: rgb(55 53 47 / 0.06);
+  --wiki-activo: rgb(55 53 47 / 0.09);
+  --wiki-lateral: #f7f7f5;
+  --wiki-fondo: #ffffff;
+  --wiki-popover: #ffffff;
+  --wiki-azul: #2383e2;
+  --wiki-seleccion: rgb(35 131 226 / 0.14);
+
+  --wiki-color-gray: #787774;   --wiki-bg-gray: #f1f1ef;
+  --wiki-color-brown: #9f6b53;  --wiki-bg-brown: #f4eeee;
+  --wiki-color-orange: #d9730d; --wiki-bg-orange: #fbecdd;
+  --wiki-color-yellow: #cb912f; --wiki-bg-yellow: #fbf3db;
+  --wiki-color-green: #448361;  --wiki-bg-green: #edf3ec;
+  --wiki-color-blue: #337ea9;   --wiki-bg-blue: #e7f3f8;
+  --wiki-color-purple: #9065b0; --wiki-bg-purple: #f4f0f7;
+  --wiki-color-pink: #c14c8a;   --wiki-bg-pink: #f9eef3;
+  --wiki-color-red: #d44c47;    --wiki-bg-red: #fdebec;
+  --wiki-bg-default: rgb(227 226 224 / 0.5);
+
+  position: absolute;
+  inset: 0;
+  /* Un solo scroll (el de la página): nada de la Wiki estira el <main> de Control */
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  background: var(--wiki-fondo);
+  color: var(--wiki-texto);
+  font-family: var(--wiki-fuente);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: auto;
+}
+
+:root.dark app-wiki-shell,
+.dark app-wiki-shell {
+  --wiki-texto: rgb(255 255 255 / 0.81);
+  --wiki-suave: rgb(255 255 255 / 0.46);
+  --wiki-borde: rgb(255 255 255 / 0.094);
+  --wiki-fondo: #191919;
+  --wiki-popover: #252525;
+  --wiki-hover: rgb(255 255 255 / 0.055);
+  --wiki-activo: rgb(255 255 255 / 0.09);
+  --wiki-lateral: #202020;
+  --wiki-seleccion: rgb(35 131 226 / 0.28);
+
+  --wiki-color-gray: #9b9b9b;   --wiki-bg-gray: #2f2f2f;
+  --wiki-color-brown: #ba856f;  --wiki-bg-brown: #4a3228;
+  --wiki-color-orange: #c77d48; --wiki-bg-orange: #5c3b23;
+  --wiki-color-yellow: #ca9849; --wiki-bg-yellow: #564328;
+  --wiki-color-green: #529e72;  --wiki-bg-green: #243d30;
+  --wiki-color-blue: #5e87c9;   --wiki-bg-blue: #143a4e;
+  --wiki-color-purple: #9d68d3; --wiki-bg-purple: #3c2d49;
+  --wiki-color-pink: #d15796;   --wiki-bg-pink: #4e2c3c;
+  --wiki-color-red: #df5452;    --wiki-bg-red: #522e2a;
+  --wiki-bg-default: rgb(255 255 255 / 0.06);
+}
+
+.wiki-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.wiki-topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 45px;
+  padding-inline: 0.75rem;
+  flex: none;
+  font-size: 14px;
+}
+
+.wiki-migas {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.wiki-miga {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 220px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--wiki-texto);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.wiki-miga span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.wiki-miga:hover { background: var(--wiki-hover); }
+.wiki-miga-sep { color: var(--wiki-suave); padding-inline: 2px; }
+
+.wiki-estado-guardado {
+  color: var(--wiki-suave);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.wiki-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Botones planos estilo Notion */
+.wiki-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 28px;
+  padding-inline: 8px;
+  border-radius: 4px;
+  color: var(--wiki-suave);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.wiki-btn:hover { background: var(--wiki-hover); color: var(--wiki-texto); }
+.wiki-btn:focus-visible { outline: 2px solid var(--wiki-azul); outline-offset: 1px; }
+.wiki-btn-icono { width: 28px; padding: 0; justify-content: center; }
+.wiki-btn-azul { background: var(--wiki-azul); color: #fff; }
+.wiki-btn-azul:hover { background: #0077d4; color: #fff; }
+
+.wiki-icono-emoji { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; line-height: 1; }
+
+/* Colores de texto/fondo (marcas y bloques) */
+[data-color='gray'], [data-block-color='gray'] { color: var(--wiki-color-gray); }
+[data-color='brown'], [data-block-color='brown'] { color: var(--wiki-color-brown); }
+[data-color='orange'], [data-block-color='orange'] { color: var(--wiki-color-orange); }
+[data-color='yellow'], [data-block-color='yellow'] { color: var(--wiki-color-yellow); }
+[data-color='green'], [data-block-color='green'] { color: var(--wiki-color-green); }
+[data-color='blue'], [data-block-color='blue'] { color: var(--wiki-color-blue); }
+[data-color='purple'], [data-block-color='purple'] { color: var(--wiki-color-purple); }
+[data-color='pink'], [data-block-color='pink'] { color: var(--wiki-color-pink); }
+[data-color='red'], [data-block-color='red'] { color: var(--wiki-color-red); }
+[data-color='gray_bg'], [data-block-color='gray_bg'] { background: var(--wiki-bg-gray); }
+[data-color='brown_bg'], [data-block-color='brown_bg'] { background: var(--wiki-bg-brown); }
+[data-color='orange_bg'], [data-block-color='orange_bg'] { background: var(--wiki-bg-orange); }
+[data-color='yellow_bg'], [data-block-color='yellow_bg'] { background: var(--wiki-bg-yellow); }
+[data-color='green_bg'], [data-block-color='green_bg'] { background: var(--wiki-bg-green); }
+[data-color='blue_bg'], [data-block-color='blue_bg'] { background: var(--wiki-bg-blue); }
+[data-color='purple_bg'], [data-block-color='purple_bg'] { background: var(--wiki-bg-purple); }
+[data-color='pink_bg'], [data-block-color='pink_bg'] { background: var(--wiki-bg-pink); }
+[data-color='red_bg'], [data-block-color='red_bg'] { background: var(--wiki-bg-red); }
+
+/* Popovers de la Wiki (menús, selectores) */
+.wiki-pop {
+  margin: 0;
+  padding: 6px;
+  min-width: 220px;
+  max-height: min(420px, 70vh);
+  overflow-y: auto;
+  border: 1px solid var(--wiki-borde);
+  border-radius: 8px;
+  background: var(--wiki-popover);
+  color: var(--wiki-texto);
+  box-shadow: 0 0 0 1px rgb(15 15 15 / 0.05), 0 3px 6px rgb(15 15 15 / 0.1), 0 9px 24px rgb(15 15 15 / 0.2);
+  font-size: 14px;
+}
+@supports (position-area: block-end) {
+  .wiki-pop[data-anclado] {
+    inset: auto;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    margin-block: 4px;
+  }
+}
+@supports not (position-area: block-end) {
+  .wiki-pop[data-anclado] { position: fixed; inset: auto; margin: 0; }
+}
+
+.wiki-pop-titulo {
+  padding: 6px 8px 4px;
+  color: var(--wiki-suave);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.wiki-opcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  text-align: start;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.wiki-opcion:hover,
+.wiki-opcion[aria-selected='true'],
+.wiki-opcion:focus-visible { background: var(--wiki-hover); outline: none; }
+.wiki-opcion-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  color: var(--wiki-texto);
+}
+.wiki-opcion-icono.grande {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--wiki-borde);
+  background: var(--wiki-fondo);
+  font-size: 22px;
+}
+.wiki-opcion-desc { display: block; color: var(--wiki-suave); font-size: 12px; }
+.wiki-opcion-atajo { margin-inline-start: auto; color: var(--wiki-suave); font-size: 12px; }
+
+/* Diálogos de la Wiki */
+.wiki-dialogo {
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--wiki-popover);
+  color: var(--wiki-texto);
+  box-shadow: 0 0 0 1px rgb(15 15 15 / 0.05), 0 5px 10px rgb(15 15 15 / 0.1), 0 15px 40px rgb(15 15 15 / 0.2);
+}
+.wiki-dialogo:modal { overscroll-behavior: contain; }
+.wiki-dialogo::backdrop {
+  background: rgb(15 15 15 / 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.wiki-input {
+  width: 100%;
+  height: 32px;
+  padding-inline: 10px;
+  border: 1px solid var(--wiki-borde);
+  border-radius: 6px;
+  background: var(--color-input);
+  color: inherit;
+  font-size: 14px;
+}
+.wiki-input:focus { outline: 2px solid var(--wiki-azul); outline-offset: -1px; }
+
+.wiki-vacio {
+  display: grid;
+  place-items: center;
+  gap: 0.5rem;
+  min-height: 50vh;
+  color: var(--wiki-suave);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wiki-pop[popover] {
+    opacity: 0;
+    transition: opacity, display, overlay;
+    transition-duration: 0.12s;
+    transition-behavior: allow-discrete;
+  }
+  .wiki-pop[popover]:popover-open {
+    opacity: 1;
+    transition-duration: 0.08s;
+    @starting-style { opacity: 0; }
+  }
+}
+
+/* Cursor durante el arrastre de páginas */
+html.wiki-arrastrando, html.wiki-arrastrando * { cursor: grabbing !important; }
+
+/* Coincidencias resaltadas en la búsqueda (llegan por innerHTML) */
+.buscar-fragmento mark { background: var(--wiki-bg-yellow); color: inherit; border-radius: 2px; }
+
+/* Selectores de icono y portada */
+.wiki-picker { width: min(420px, calc(100vw - 32px)); max-height: min(520px, 80vh); display: none; flex-direction: column; }
+.wiki-picker[open] { display: flex; }
+.wiki-picker-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 0;
+  border-bottom: 1px solid var(--wiki-borde);
+}
+.wiki-pestanas { display: flex; gap: 2px; }
+.wiki-pestana {
+  position: relative;
+  padding: 8px 8px 10px;
+  border: 0;
+  background: none;
+  color: var(--wiki-suave);
+  font-size: 14px;
+  cursor: pointer;
+}
+.wiki-pestana[aria-selected='true'] { color: var(--wiki-texto); }
+.wiki-pestana[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 8px -1px;
+  height: 2px;
+  background: var(--wiki-texto);
+}
+.wiki-pestana:focus-visible { outline: 2px solid var(--wiki-azul); outline-offset: -2px; border-radius: 4px; }
+.wiki-picker-buscar { display: flex; gap: 6px; padding: 10px 12px 6px; }
+.wiki-emojis { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 8px; overscroll-behavior: contain; }
+.wiki-emoji-grupo { display: grid; grid-template-columns: repeat(12, 1fr); content-visibility: auto; contain-intrinsic-size: auto 300px; }
+.wiki-emoji-grupo button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.wiki-emoji-grupo button:hover, .wiki-emoji-grupo button:focus-visible { background: var(--wiki-hover); outline: none; }
+.wiki-emoji-grupo button:focus-visible { box-shadow: inset 0 0 0 2px var(--wiki-azul); }
+.wiki-picker-vacio { grid-column: 1 / -1; padding: 12px 4px; color: var(--wiki-suave); font-size: 13px; text-align: center; }
+.wiki-picker-subir { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 16px; }
+.wiki-subir-label { cursor: pointer; }
+.wiki-subir-label:focus-within { outline: 2px solid var(--wiki-azul); outline-offset: 2px; }
+.wiki-portadas { overflow-y: auto; padding: 4px 12px 12px; }
+.wiki-portadas-rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.wiki-portada-muestra {
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.wiki-portada-muestra:hover { opacity: 0.85; }
+.wiki-portada-muestra:focus-visible { outline: 2px solid var(--wiki-azul); outline-offset: 2px; }
+
+/* Botón del lateral: lo usan también Papelera e Importar (otros componentes) */
+.wiki-lateral-accion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 8px);
+  height: 30px;
+  margin-inline: 4px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.wiki-lateral-accion:hover { background: var(--wiki-hover); color: var(--wiki-texto); }
+.wiki-lateral-accion:focus-visible { outline: 2px solid var(--wiki-azul); outline-offset: -2px; }
+.wiki-lateral-pie > app-wiki-trash-panel,
+.wiki-lateral-pie > app-wiki-import-dialog { display: block; }

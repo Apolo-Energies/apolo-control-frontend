@@ -1,0 +1,56 @@
+{
+  "contenido": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "pageLink",
+        "attrs": {
+          "paginaId": null,
+          "notionId": "aaaaaaaa-0000-4000-8000-000000000001",
+          "titulo": "Proceso de ejemplo"
+        }
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Página omitida (no importada)"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "link",
+                "attrs": {
+                  "href": "https://app.notion.com/p/eeeeeeee000040008000000000000001",
+                  "target": "_blank",
+                  "rel": "noopener noreferrer",
+                  "class": null,
+                  "title": null
+                }
+              }
+            ],
+            "text": "Página fuera de la exportación"
+          }
+        ]
+      }
+    ]
+  },
+  "noConvertidos": [],
+  "enlacesExternos": [
+    "https://app.notion.com/p/eeeeeeee000040008000000000000001"
+  ],
+  "archivos": []
+}

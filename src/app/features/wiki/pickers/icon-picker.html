@@ -1,0 +1,63 @@
+<dialog #dialogo class="wiki-dialogo wiki-picker" closedby="any" aria-labelledby="wiki-icon-picker-titulo" (close)="alCerrar()">
+  <h2 id="wiki-icon-picker-titulo" class="sr-only">Elegir icono</h2>
+  <div class="wiki-picker-cabecera">
+    <div class="wiki-pestanas" role="tablist" aria-label="Tipo de icono">
+      <button type="button" role="tab" class="wiki-pestana" [attr.aria-selected]="pestana() === 'emoji'" (click)="pestana.set('emoji')">Emoji</button>
+      @if (permiteSubir()) {
+        <button type="button" role="tab" class="wiki-pestana" [attr.aria-selected]="pestana() === 'subir'" (click)="pestana.set('subir')">Subir</button>
+      }
+    </div>
+    @if (permiteQuitar()) {
+      <button type="button" class="wiki-btn" (click)="quitar()">Quitar</button>
+    }
+  </div>
+
+  @if (pestana() === 'emoji') {
+    <div class="wiki-picker-buscar">
+      <input class="wiki-input" type="search" placeholder="Filtrar…" aria-label="Buscar emoji" autofocus
+        [value]="filtro()" (input)="filtro.set($any($event.target).value)" (keydown)="teclaBuscador($event)" />
+      <button type="button" class="wiki-btn wiki-btn-icono" title="Aleatorio" aria-label="Emoji aleatorio" (click)="aleatorio()">
+        <ui-icon name="sparkles" [size]="16" />
+      </button>
+    </div>
+    <div class="wiki-emojis" (keydown)="teclaCuadricula($event)">
+      @if (resultados(); as r) {
+        <div class="wiki-emoji-grupo">
+          @for (e of r; track e.e; let i = $index) {
+            <button type="button" data-emoji [tabIndex]="i === 0 ? 0 : -1" [title]="e.nombre" [attr.aria-label]="e.nombre" (click)="elegir(e.e)">{{ e.e }}</button>
+          } @empty {
+            <p class="wiki-picker-vacio">Sin resultados</p>
+          }
+        </div>
+      } @else {
+        @if (recientes().length) {
+          <div class="wiki-pop-titulo">Recientes</div>
+          <div class="wiki-emoji-grupo">
+            @for (e of recientes(); track e; let i = $index) {
+              <button type="button" data-emoji [tabIndex]="i === 0 ? 0 : -1" (click)="elegir(e)">{{ e }}</button>
+            }
+          </div>
+        }
+        @for (g of porGrupo(); track g.id) {
+          <div class="wiki-pop-titulo">{{ g.nombre }}</div>
+          <div class="wiki-emoji-grupo">
+            @for (e of g.emojis; track e.e; let i = $index) {
+              <button type="button" data-emoji [tabIndex]="!recientes().length && g.id === 0 && i === 0 ? 0 : -1"
+                [title]="e.nombre" [attr.aria-label]="e.nombre" (click)="elegir(e.e)">{{ e.e }}</button>
+            }
+          </div>
+        } @empty {
+          <p class="wiki-picker-vacio">Cargando…</p>
+        }
+      }
+    </div>
+  } @else {
+    <div class="wiki-picker-subir">
+      <label class="wiki-btn wiki-btn-azul wiki-subir-label">
+        <ui-icon name="upload" [size]="16" /> {{ subiendo() ? 'Subiendo…' : 'Subir una imagen' }}
+        <input type="file" accept="image/*" class="sr-only" [disabled]="subiendo()" (change)="subir($any($event.target))" />
+      </label>
+      <p class="wiki-picker-vacio">Se recomiendan imágenes cuadradas de 280 × 280 px. Máximo 5 MB.</p>
+    </div>
+  }
+</dialog>

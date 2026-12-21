@@ -1,0 +1,31 @@
+<dialog #dlg class="wiki-dialogo buscar" closedby="any" aria-label="Buscar en la Wiki">
+  <div class="buscar-campo">
+    <ui-icon name="search" [size]="18" />
+    <input #input class="buscar-input" type="search" placeholder="Buscar en la Wiki…" autocomplete="off"
+      role="combobox" aria-autocomplete="list" aria-controls="wiki-buscar-lista" [attr.aria-expanded]="filas().length > 0"
+      [attr.aria-activedescendant]="filas().length ? 'wiki-buscar-' + activo() : null"
+      [value]="q()" (input)="escribir($any($event.target).value)" (keydown)="tecla($event)" />
+    @if (buscando()) { <ui-icon name="loader" [size]="16" class="buscar-cargando" /> }
+  </div>
+  @if (!q().trim() && filas().length) {
+    <p class="wiki-pop-titulo buscar-seccion" id="wiki-buscar-recientes">Recientes</p>
+  }
+  <ul id="wiki-buscar-lista" role="listbox" class="buscar-lista" aria-label="Resultados">
+    @for (f of filas(); track f.id; let i = $index) {
+      <li role="option" class="wiki-opcion buscar-item" [id]="'wiki-buscar-' + i" [attr.aria-selected]="i === activo()"
+        (click)="ir(f.id)" (pointermove)="activo.set(i)">
+        <wiki-icono [icono]="f.icono" [size]="20" />
+        <span class="buscar-texto">
+          <span class="buscar-titulo">{{ f.titulo || sinTitulo }}</span>
+          @if (f.ruta) { <span class="wiki-opcion-desc buscar-ruta">{{ f.ruta }}</span> }
+          @if (f.fragmento) { <span class="buscar-fragmento" [innerHTML]="f.fragmento"></span> }
+        </span>
+        @if (i === activo()) { <span class="wiki-opcion-atajo" aria-hidden="true">↵</span> }
+      </li>
+    }
+  </ul>
+  @if (q().trim() && !buscando() && !filas().length) {
+    <p class="buscar-nada">No hay resultados para «{{ q() }}»</p>
+  }
+  <p class="buscar-ayuda" aria-hidden="true">↑↓ para moverte · ↵ para abrir · Esc para cerrar</p>
+</dialog>

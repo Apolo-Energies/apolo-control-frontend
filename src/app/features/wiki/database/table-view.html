@@ -1,0 +1,70 @@
+<div #scroll class="scroll">
+  <div #tabla class="tabla" role="table" [class.muchas]="muchas()" [style.width.px]="anchoTotal()"
+    [attr.aria-label]="ctx.vista()?.nombre ?? 'Tabla'" [attr.aria-rowcount]="ctx.filas().length + 1">
+    <div class="fila cabecera" role="row">
+      @for (p of ctx.columnas(); track p.id) {
+        <div class="th" role="columnheader" [attr.data-col]="p.id" [attr.data-titulo]="p.tipo === 'titulo' ? '' : null"
+          [style.width.px]="ancho(p)" [class.arrastrada]="colArrastrada() === p.id"
+          [attr.aria-sort]="orden().get(p.id) === 'asc' ? 'ascending' : orden().get(p.id) === 'desc' ? 'descending' : null"
+          (pointerdown)="empezarCol($event, p)">
+          <button type="button" class="th-btn" aria-haspopup="menu" (click)="abrirMenu(p, $event)">
+            <ui-icon [name]="icono(p.tipo)" [size]="16" [strokeWidth]="1.6" />
+            <span class="th-nombre">{{ p.nombre }}</span>
+            @if (orden().get(p.id); as dir) {
+              <ui-icon class="th-orden" [name]="dir === 'asc' ? 'arrow-up' : 'arrow-down'" [size]="12" />
+            }
+          </button>
+          <span class="th-asa" role="separator" aria-orientation="vertical" tabindex="0"
+            [attr.aria-label]="'Ancho de ' + p.nombre" aria-valuemin="80" aria-valuemax="1200" [attr.aria-valuenow]="ancho(p)"
+            (pointerdown)="redimensionar($event, p)" (keydown)="teclaAsa($event, p)"></span>
+        </div>
+      }
+      @if (ctx.editable()) {
+        <div class="th th-mas" role="columnheader">
+          <button type="button" class="wiki-btn wiki-btn-icono" aria-label="Añadir propiedad" title="Añadir propiedad" (click)="nuevaPropiedad()">
+            <ui-icon name="plus" [size]="16" />
+          </button>
+        </div>
+      }
+    </div>
+
+    @for (f of ctx.filas(); track f.id) {
+      <div class="fila datos" role="row">
+        @for (p of ctx.columnas(); track p.id) {
+          @if (p.tipo === 'titulo') {
+            <div class="td td-titulo" role="rowheader" [style.width.px]="ancho(p)">
+              @if (f.icono) { <wiki-icono class="td-icono" [icono]="f.icono" [size]="18" /> }
+              <wiki-celda class="td-celda" [propiedad]="p" [fila]="f" [baseDatosId]="ctx.baseId()" [editable]="ctx.editable()"
+                [autoEditar]="ctx.enfocar() === f.id" (edicion)="alEditar($event, f.id)" (cambio)="guardar(f, p, $event)" />
+              <button type="button" class="abrir" [attr.aria-label]="'Abrir ' + (f.titulo || sinTitulo)" (click)="ctx.abierta.set(f.id)">
+                <ui-icon name="maximize" [size]="12" /> ABRIR
+              </button>
+            </div>
+          } @else {
+            <div class="td" role="cell" [style.width.px]="ancho(p)">
+              <wiki-celda [propiedad]="p" [valor]="valor(f, p)" [fila]="f" [baseDatosId]="ctx.baseId()" [editable]="ctx.editable()"
+                (cambio)="guardar(f, p, $event)" />
+            </div>
+          }
+        }
+      </div>
+    }
+
+    @if (ctx.editable()) {
+      <button type="button" class="nueva" (click)="ctx.nuevaFila()">
+        <ui-icon name="plus" [size]="16" /> Nueva
+      </button>
+    }
+    <div class="pie" aria-live="polite">
+      <span class="recuento">Recuento</span> {{ ctx.filas().length }}
+      @if (ctx.filas().length !== (ctx.base()?.filas?.length ?? 0)) {
+        <span class="recuento">de {{ ctx.base()?.filas?.length }}</span>
+      }
+    </div>
+
+    @if (marcadorCol() !== null) {
+      <div class="marcador-col" [style.left.px]="marcadorCol()" aria-hidden="true"></div>
+    }
+  </div>
+</div>
+<wiki-propiedad-menu />

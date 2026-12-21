@@ -1,0 +1,108 @@
+@if (cargando() && !pagina()) {
+  <div class="wiki-pagina" aria-busy="true">
+    <div class="wiki-cabecera"><div class="wiki-esqueleto titulo"></div></div>
+    <div class="wiki-cuerpo">
+      <div class="wiki-esqueleto"></div>
+      <div class="wiki-esqueleto corta"></div>
+      <div class="wiki-esqueleto"></div>
+    </div>
+  </div>
+} @else if (pagina(); as p) {
+  <article class="wiki-pagina" [class.ancho]="p.anchoCompleto" [class.con-portada]="!!p.portada" [attr.aria-busy]="cargando()">
+    @if (p.portada; as portada) {
+      <div #marco class="wiki-portada" [class.ajustando]="ajustandoPortada()"
+        [attr.tabindex]="ajustandoPortada() ? 0 : null" [attr.aria-label]="ajustandoPortada() ? 'Posición de la portada: usa las flechas arriba y abajo' : null"
+        (pointerdown)="arrastrarPortada($event, marco)" (keydown)="teclaPortada($event)">
+        @switch (portada.tipo) {
+          @case ('degradado') { <div class="wiki-portada-fondo" [style.background]="fondoGaleria(portada.valor)"></div> }
+          @case ('archivo') {
+            <img [wikiSrc]="portada.archivoId" alt="" draggable="false" [style.object-position]="'center ' + posicionPortada() * 100 + '%'" />
+          }
+          @case ('url') {
+            <img [src]="portada.url" alt="" draggable="false" referrerpolicy="no-referrer" [style.object-position]="'center ' + posicionPortada() * 100 + '%'" />
+          }
+        }
+        @if (esAdmin()) {
+          <div class="wiki-portada-acciones">
+            @if (ajustandoPortada()) {
+              <button type="button" class="wiki-portada-btn" (click)="guardarPosicion(true)">Guardar posición</button>
+              <button type="button" class="wiki-portada-btn" (click)="guardarPosicion(false)">Cancelar</button>
+            } @else {
+              <button type="button" class="wiki-portada-btn" (click)="elegirPortada()">Cambiar portada</button>
+              @if (portada.tipo !== 'degradado') {
+                <button type="button" class="wiki-portada-btn" (click)="ajustandoPortada.set(true); marco.focus()">Cambiar posición</button>
+              }
+            }
+          </div>
+          @if (ajustandoPortada()) { <div class="wiki-portada-aviso" aria-hidden="true">Arrastra la imagen para recolocarla</div> }
+        }
+      </div>
+    }
+
+    <header class="wiki-cabecera" [class.con-icono]="!!p.icono">
+      @if (p.icono) {
+        <button type="button" class="wiki-icono-pagina" [disabled]="!esAdmin()" [attr.aria-label]="esAdmin() ? 'Cambiar icono' : null" (click)="elegirIcono()">
+          <wiki-icono [icono]="p.icono" [size]="78" />
+        </button>
+      }
+      @if (esAdmin()) {
+        <div class="wiki-cabecera-acciones">
+          @if (!p.icono) {
+            <button type="button" class="wiki-btn" (click)="anadirIcono()"><ui-icon name="smile" [size]="16" /> Añadir icono</button>
+          }
+          @if (!p.portada) {
+            <button type="button" class="wiki-btn" (click)="anadirPortada()"><ui-icon name="image" [size]="16" /> Añadir portada</button>
+          }
+        </div>
+      }
+      <h1 #titulo class="wiki-titulo" [attr.data-placeholder]="sinTitulo"
+        [attr.contenteditable]="esAdmin() ? 'plaintext-only' : null" [attr.role]="esAdmin() ? 'textbox' : null"
+        [attr.aria-label]="esAdmin() ? 'Título de la página' : null" spellcheck="true"
+        (input)="alEscribirTitulo(titulo)" (keydown)="teclaTitulo($event)"></h1>
+    </header>
+
+    @if (store.guardado() === 'conflicto') {
+      <div class="wiki-conflicto" role="alert">
+        <ui-icon name="alert-triangle" [size]="16" />
+        <span>Otra persona ha cambiado esta página. Tus últimos cambios no se han guardado.</span>
+        <button type="button" class="wiki-btn" (click)="recargar()">Recargar la página</button>
+      </div>
+    }
+
+    <div class="wiki-cuerpo">
+      @if (p.baseDatosId) {
+        <wiki-propiedades-fila class="wiki-propiedades" [baseDatosId]="p.baseDatosId" [filaId]="p.id" [valores]="p.propiedades"
+          [editable]="esAdmin()" (cambio)="alCambiarPropiedades($event)" />
+      }
+
+      @if (p.baseDatosContenidaId) {
+        <wiki-database [baseDatosId]="p.baseDatosContenidaId" [vistaId]="null" [enLinea]="false" />
+      } @else {
+        @for (clave of [p.id]; track clave) {
+          <wiki-editor [paginaId]="p.id" [contenido]="p.contenido" [editable]="esAdmin()"
+            (cambio)="alCambiarContenido()" (salirArriba)="volverAlTitulo()" />
+        }
+      }
+
+      @if (sueltas().length) {
+        <nav class="wiki-sueltas" aria-label="Subpáginas">
+          @for (h of sueltas(); track h.id) {
+            <a class="wiki-page-link-a" [routerLink]="['/wiki', h.id]">
+              <wiki-icono [icono]="h.icono" [size]="19" [baseDatos]="h.esBaseDatos" />
+              <span class="wiki-page-link-titulo">{{ h.titulo || sinTitulo }}</span>
+            </a>
+          }
+        </nav>
+      }
+    </div>
+  </article>
+} @else {
+  <div class="wiki-vacio">
+    <ui-icon name="file-text" [size]="40" [strokeWidth]="1.25" />
+    <p>{{ noEncontrada() ? 'Esta página no existe o está en la papelera.' : 'No se pudo cargar la página.' }}</p>
+    <a class="wiki-btn" routerLink="/wiki">Ir al inicio de la Wiki</a>
+  </div>
+}
+
+<wiki-icon-picker [paginaId]="pagina()?.id ?? null" />
+<wiki-cover-picker [paginaId]="pagina()?.id ?? null" />

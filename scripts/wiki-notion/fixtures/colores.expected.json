@@ -1,0 +1,139 @@
+{
+  "contenido": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "heading",
+        "attrs": {
+          "color": null,
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "6️⃣ BAJA DEL SERVICIO"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Texto "
+          },
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "colorTexto",
+                "attrs": {
+                  "color": "red"
+                }
+              }
+            ],
+            "text": "rojo"
+          },
+          {
+            "type": "text",
+            "text": " y "
+          },
+          {
+            "type": "text",
+            "marks": [
+              {
+                "type": "colorTexto",
+                "attrs": {
+                  "color": "yellow_bg"
+                }
+              }
+            ],
+            "text": "subrayado amarillo"
+          },
+          {
+            "type": "text",
+            "text": "."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": "green"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Párrafo de color verde."
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "attrs": {
+          "color": null
+        },
+        "content": [
+          {
+            "type": "listItem",
+            "attrs": {
+              "color": "green"
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Paso con color"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Paso normal"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "attrs": {
+          "color": "blue"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Bloque con color de bloque"
+          }
+        ]
+      }
+    ]
+  },
+  "noConvertidos": [],
+  "enlacesExternos": [],
+  "archivos": []
+}

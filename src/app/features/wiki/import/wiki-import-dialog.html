@@ -1,0 +1,72 @@
+<button type="button" class="wiki-lateral-accion" (click)="abrir()">
+  <ui-icon name="upload" [size]="16" /> Importar desde Notion
+</button>
+
+<dialog #dlg class="wiki-dialogo imp" closedby="none" aria-labelledby="wiki-imp-titulo" (cancel)="onCancel($event)">
+  <div class="imp-cuerpo">
+    <h1 id="wiki-imp-titulo">Importar desde Notion</h1>
+
+    @if (!resultado()) {
+      <p class="wiki-opcion-desc">
+        Sube el paquete <code>wiki-import.zip</code> generado por el script de conversión. Repetir la importación no duplica páginas: las ya importadas se actualizan.
+      </p>
+      <p class="wiki-opcion-desc"><strong>Atención:</strong> reimportar sobrescribe con el contenido de Notion las páginas importadas antes desde Notion (se identifican por su id de Notion).</p>
+      <input type="file" accept=".zip,application/zip" (change)="elegir($event)" [disabled]="subiendo()"
+        aria-label="Paquete de importación" />
+      @if (subiendo()) {
+        <div class="imp-barra" role="progressbar" aria-label="Subida" [attr.aria-valuenow]="progreso()" aria-valuemin="0" aria-valuemax="100">
+          <div [style.width.%]="progreso()"></div>
+        </div>
+      }
+    } @else {
+      @let r = resultado()!;
+      <p role="status">
+        @switch (r.estado) {
+          @case ('en_curso') { Importando… puede tardar unos minutos. }
+          @case ('completada') { Importación completada. }
+          @case ('fallida') { <span class="imp-error">La importación ha fallado{{ r.informe?.error ? ': ' + r.informe?.error : '.' }}</span> }
+        }
+      </p>
+      @if (r.informe; as inf) {
+        <div class="imp-cifras">
+          <div class="imp-cifra"><b>{{ inf.paginas?.creadas ?? 0 }}</b> páginas nuevas</div>
+          <div class="imp-cifra"><b>{{ inf.paginas?.actualizadas ?? 0 }}</b> actualizadas</div>
+          <div class="imp-cifra"><b>{{ inf.basesDatos ?? 0 }}</b> bases de datos</div>
+          <div class="imp-cifra"><b>{{ inf.filas ?? 0 }}</b> filas</div>
+          <div class="imp-cifra"><b>{{ inf.archivos ?? 0 }}</b> archivos</div>
+        </div>
+        @if (inf.omitidas?.length) {
+          <details>
+            <summary>{{ inf.omitidas!.length }} páginas omitidas (credenciales)</summary>
+            <ul class="imp-lista">
+              @for (o of inf.omitidas!; track $index) { <li>{{ o.ruta ? o.ruta + ' / ' : '' }}{{ o.titulo }} — {{ o.motivo }}</li> }
+            </ul>
+          </details>
+        }
+        @if (inf.noConvertidos?.length) {
+          <details>
+            <summary>{{ inf.noConvertidos!.length }} bloques no convertidos</summary>
+            <ul class="imp-lista">
+              @for (o of inf.noConvertidos!; track $index) { <li>{{ o.tipo }}</li> }
+            </ul>
+          </details>
+        }
+        @if (inf.enlacesExternos?.length) {
+          <details>
+            <summary>{{ inf.enlacesExternos!.length }} enlaces que siguen apuntando a Notion</summary>
+            <ul class="imp-lista">
+              @for (o of inf.enlacesExternos!; track $index) { <li>{{ o.url }}</li> }
+            </ul>
+          </details>
+        }
+      }
+    }
+    @if (error()) { <p class="imp-error" role="alert">{{ error() }}</p> }
+  </div>
+  <div class="imp-pie">
+    <button type="button" class="wiki-btn" (click)="cerrar()" [disabled]="subiendo()">Cerrar</button>
+    @if (!resultado()) {
+      <button type="button" class="wiki-btn wiki-btn-azul" (click)="importar()" [disabled]="!archivo() || subiendo()">Importar</button>
+    }
+  </div>
+</dialog>

@@ -1,0 +1,40 @@
+{
+  "contenido": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "fileBlock",
+        "attrs": {
+          "archivoId": null,
+          "archivoNotionId": "f0000000-0000-4000-8000-000000000002",
+          "nombre": "Tarifas_2026_(2).pdf",
+          "tamano": 0
+        }
+      },
+      {
+        "type": "bookmark",
+        "attrs": {
+          "url": "https://drive.example.com/file/d/xyz/view",
+          "titulo": ""
+        }
+      },
+      {
+        "type": "unsupported",
+        "attrs": {
+          "tipoNotion": "pdf",
+          "texto": ""
+        }
+      }
+    ]
+  },
+  "noConvertidos": [
+    "pdf"
+  ],
+  "enlacesExternos": [],
+  "archivos": [
+    {
+      "archivoNotionId": "f0000000-0000-4000-8000-000000000002",
+      "nombre": "Tarifas_2026_(2).pdf"
+    }
+  ]
+}

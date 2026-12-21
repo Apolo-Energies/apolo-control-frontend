@@ -1,0 +1,28 @@
+<app-wiki-sidebar />
+
+<div class="wiki-main">
+  <header class="wiki-topbar">
+    <nav class="wiki-migas" aria-label="Ruta de la página">
+      @for (m of migas(); track m.id; let ultima = $last) {
+        @if (m.elidida) {
+          <span class="wiki-miga-sep" aria-hidden="true">…</span>
+        } @else {
+          <a class="wiki-miga" [routerLink]="['/wiki', m.id]" [attr.aria-current]="ultima ? 'page' : null">
+            <wiki-icono [icono]="m.icono" [size]="16" />
+            <span>{{ m.titulo || sinTitulo }}</span>
+          </a>
+        }
+        @if (!ultima) { <span class="wiki-miga-sep" aria-hidden="true">/</span> }
+      }
+    </nav>
+    <span class="wiki-estado-guardado" role="status" aria-live="polite">{{ etiquetaGuardado() }}</span>
+    @if (store.accionesPagina().length) {
+      <app-actions-menu [items]="store.accionesPagina()" label="Más acciones de la página" [iconOnly]="true" />
+    }
+  </header>
+  <div class="wiki-scroll" id="wiki-scroll">
+    <router-outlet />
+  </div>
+</div>
+
+<app-wiki-search-dialog />

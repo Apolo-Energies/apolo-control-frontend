@@ -1,0 +1,93 @@
+{
+  "contenido": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "callout",
+        "attrs": {
+          "icono": "🚩",
+          "color": "gray_bg"
+        },
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "El siguiente contenido representa las fases del proceso y sus "
+              },
+              {
+                "type": "text",
+                "marks": [
+                  {
+                    "type": "bold"
+                  }
+                ],
+                "text": "objetivos"
+              },
+              {
+                "type": "text",
+                "text": ":"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "callout",
+        "attrs": {
+          "icono": "💡",
+          "color": "blue_bg"
+        },
+        "content": [
+          {
+            "type": "paragraph",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Primera línea"
+              }
+            ]
+          },
+          {
+            "type": "bulletList",
+            "attrs": {
+              "color": null
+            },
+            "content": [
+              {
+                "type": "listItem",
+                "attrs": {
+                  "color": null
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "attrs": {
+                      "color": null
+                    },
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Un punto"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "noConvertidos": [],
+  "enlacesExternos": [],
+  "archivos": []
+}

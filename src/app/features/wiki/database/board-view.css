@@ -1,0 +1,144 @@
+:host { display: block; min-width: 0; }
+
+.tablero {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 2px 2px 12px;
+}
+
+.columna {
+  flex: none;
+  width: 260px;
+  padding: 6px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fondo) 55%, transparent);
+}
+.columna.destino { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--wiki-azul) 45%, transparent); }
+
+.columna-cab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 4px 4px;
+}
+.cuenta { color: var(--wiki-suave); font-size: 14px; }
+.columna-mas { margin-inline-start: auto; opacity: 0; }
+.columna:hover .columna-mas,
+.columna-mas:focus-visible { opacity: 1; }
+
+.tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--wiki-fondo);
+  box-shadow: 0 0 0 1px rgb(15 15 15 / 0.08), 0 2px 4px rgb(15 15 15 / 0.06);
+  font-size: 14px;
+}
+.tarjeta:hover { background: color-mix(in srgb, var(--wiki-fondo) 94%, var(--wiki-texto)); }
+.tarjeta.movible { touch-action: none; }
+.tarjeta.arrastrada { opacity: 0.35; }
+
+.tarjeta-titulo {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding-inline-end: 24px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.titulo-celda { flex: 1; min-width: 0; }
+.tarjeta-abrir {
+  width: 100%;
+  padding: 0;
+  padding-inline-end: 24px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+/* Toda la tarjeta abre la fila. */
+.tarjeta-abrir::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.tarjeta-abrir:focus-visible { outline: none; }
+.tarjeta:has(.tarjeta-abrir:focus-visible) { box-shadow: 0 0 0 2px var(--wiki-azul); }
+.sin-titulo { color: var(--wiki-suave); }
+
+.tarjeta-prop { position: relative; pointer-events: none; }
+.tarjeta-prop :is(a) { pointer-events: auto; }
+
+.tarjeta-acciones {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  z-index: 1;
+  opacity: 0;
+}
+.tarjeta:hover .tarjeta-acciones,
+.tarjeta-acciones:focus-within { opacity: 1; }
+
+.marca {
+  height: 3px;
+  margin-block: -5px -2px;
+  border-radius: 2px;
+  background: var(--wiki-azul);
+  opacity: 0.6;
+}
+
+.nueva {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 32px;
+  margin-top: 6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--wiki-suave);
+  font-size: 14px;
+  cursor: pointer;
+}
+.nueva:hover { background: var(--wiki-hover); }
+.nueva:focus-visible { outline: 2px solid var(--wiki-azul); }
+
+.fantasma {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--wiki-fondo);
+  box-shadow: 0 0 0 1px rgb(15 15 15 / 0.08), 0 8px 24px rgb(15 15 15 / 0.2);
+  font-size: 14px;
+  font-weight: 500;
+  rotate: 2deg;
+  pointer-events: none;
+}
+
+.sin-agrupar {
+  padding: 24px 8px;
+  color: var(--wiki-suave);
+  font-size: 14px;
+}
