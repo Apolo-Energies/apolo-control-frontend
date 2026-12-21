@@ -11,7 +11,7 @@
         Sube el paquete <code>wiki-import.zip</code> generado por el script de conversión. Repetir la importación no duplica páginas: las ya importadas se actualizan.
       </p>
       <p class="wiki-opcion-desc"><strong>Atención:</strong> reimportar sobrescribe con el contenido de Notion las páginas importadas antes desde Notion (se identifican por su id de Notion).</p>
-      <input type="file" accept=".zip,application/zip" (change)="elegir($event)" [disabled]="subiendo()"
+      <input type="file" class="imp-archivo" accept=".zip,application/zip" (change)="elegir($event)" [disabled]="subiendo()"
         aria-label="Paquete de importación" />
       @if (subiendo()) {
         <div class="imp-barra" role="progressbar" aria-label="Subida" [attr.aria-valuenow]="progreso()" aria-valuemin="0" aria-valuemax="100">
