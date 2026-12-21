@@ -50,6 +50,55 @@ function campoUrl(texto: string, alElegir: (url: string) => void): HTMLElement {
   return h('div', { class: 'wiki-campo-url' }, input, boton);
 }
 
+/** Bloque de página o mención: enlace con icono y título del árbol. */
+function vistaEnlacePagina(ctx: ContextoVistas, p: NodeViewRendererProps, forma: 'bloque' | 'mencion'): Vista {
+  const bloque = forma === 'bloque';
+  const tipo = p.node.type.name;
+  const dom = bloque
+    ? h('div', { class: 'wiki-page-link', 'data-wiki-page-link': '' })
+    : h('span', { class: 'wiki-mencion', 'data-wiki-mention': '' });
+  const claseTitulo = bloque ? 'wiki-page-link-titulo' : 'wiki-mencion-titulo';
+  let soltar = () => {};
+  /** Lo pintado (id, título, icono): solo se repinta si cambia. */
+  let pintado = '';
+  const pintar = (n: PMNode) => {
+    const id: string | null = n.attrs['paginaId'];
+    const info = id ? ctx.pagina(id) : undefined;
+    const titulo = info?.titulo || n.attrs['titulo'] || SIN_TITULO;
+    const clave = JSON.stringify([id, !!info, titulo, info?.icono ?? null]);
+    if (clave === pintado) return;
+    pintado = clave;
+    // Se pide el icono nuevo antes de soltar el viejo (sin revocar y volver a pedir el mismo objectURL)
+    const ic = iconoPagina(info?.icono ?? null, ctx, bloque ? 19 : 16);
+    soltar();
+    soltar = ic.soltar;
+    const contenido = [ic.el, h('span', { class: claseTitulo }, titulo)];
+    if (id && info) {
+      const a = h('a', { href: `/wiki/${id}`, class: bloque ? 'wiki-page-link-a' : null, 'data-vista-control': '' }, ...contenido);
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        ctx.abrirPagina(id);
+      });
+      dom.replaceChildren(a);
+    } else if (bloque) {
+      dom.replaceChildren(h('span', { class: 'wiki-page-link-a roto', title: 'Página no disponible' }, ...contenido));
+    } else {
+      dom.replaceChildren(...contenido);
+    }
+    if (!bloque) dom.classList.toggle('roto', !(id && info));
+  };
+  let actual = p.node;
+  pintar(actual);
+  const baja = ctx.alCambiarArbol(() => pintar(actual));
+  return {
+    dom,
+    update: (n) => (n.type.name === tipo ? (pintar((actual = n)), true) : false),
+    destroy: () => (soltar(), baja()),
+    stopEvent: (e) => e.type === 'click' && enCampo(e),
+  };
+}
+
 export function vistasNodos(ctx: ContextoVistas): AnyExtension[] {
   return [
     // ── Callout ──
@@ -77,80 +126,9 @@ export function vistasNodos(ctx: ContextoVistas): AnyExtension[] {
       },
     }),
 
-    // ── Bloque de página ──
-    PageLink.extend({
-      addNodeView: () => (p) => {
-        const dom = h('div', { class: 'wiki-page-link', 'data-wiki-page-link': '' });
-        let soltar = () => {};
-        const pintar = (n: PMNode) => {
-          soltar();
-          dom.replaceChildren();
-          const id: string | null = n.attrs['paginaId'];
-          const info = id ? ctx.pagina(id) : undefined;
-          const ic = iconoPagina(info?.icono ?? null, ctx, 19);
-          soltar = ic.soltar;
-          const titulo = info?.titulo || n.attrs['titulo'] || SIN_TITULO;
-          if (id && info) {
-            const a = h('a', { href: `/wiki/${id}`, class: 'wiki-page-link-a', 'data-vista-control': '' }, ic.el, h('span', { class: 'wiki-page-link-titulo' }, titulo));
-            a.addEventListener('click', (e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-              e.preventDefault();
-              ctx.abrirPagina(id);
-            });
-            dom.append(a);
-          } else {
-            dom.append(h('span', { class: 'wiki-page-link-a roto', title: 'Página no disponible' }, ic.el, h('span', { class: 'wiki-page-link-titulo' }, titulo)));
-          }
-        };
-        let actual = p.node;
-        pintar(actual);
-        const baja = ctx.alCambiarArbol(() => pintar(actual));
-        return {
-          dom,
-          update: (n) => (n.type.name === 'pageLink' ? (pintar((actual = n)), true) : false),
-          destroy: () => (soltar(), baja()),
-          stopEvent: (e) => e.type === 'click' && enCampo(e),
-        } satisfies Vista;
-      },
-    }),
-
-    // ── Mención de página ──
-    PageMention.extend({
-      addNodeView: () => (p) => {
-        const dom = h('span', { class: 'wiki-mencion', 'data-wiki-mention': '' });
-        let soltar = () => {};
-        const pintar = (n: PMNode) => {
-          soltar();
-          dom.replaceChildren();
-          const id: string | null = n.attrs['paginaId'];
-          const info = id ? ctx.pagina(id) : undefined;
-          const ic = iconoPagina(info?.icono ?? null, ctx, 16);
-          soltar = ic.soltar;
-          const titulo = info?.titulo || n.attrs['titulo'] || SIN_TITULO;
-          if (id && info) {
-            const a = h('a', { href: `/wiki/${id}`, 'data-vista-control': '' }, ic.el, h('span', { class: 'wiki-mencion-titulo' }, titulo));
-            a.addEventListener('click', (e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-              e.preventDefault();
-              ctx.abrirPagina(id);
-            });
-            dom.append(a);
-          } else {
-            dom.classList.add('roto');
-            dom.append(ic.el, h('span', { class: 'wiki-mencion-titulo' }, titulo));
-          }
-        };
-        let actual = p.node;
-        pintar(actual);
-        const baja = ctx.alCambiarArbol(() => pintar(actual));
-        return {
-          dom,
-          update: (n) => (n.type.name === 'pageMention' ? (pintar((actual = n)), true) : false),
-          destroy: () => (soltar(), baja()),
-          stopEvent: (e) => e.type === 'click' && enCampo(e),
-        } satisfies Vista;
-      },
-    }),
+    // ── Bloque de página y mención ──
+    PageLink.extend({ addNodeView: () => (p) => vistaEnlacePagina(ctx, p, 'bloque') }),
+    PageMention.extend({ addNodeView: () => (p) => vistaEnlacePagina(ctx, p, 'mencion') }),
 
     // ── Imagen ──
     WikiImage.extend({
@@ -381,7 +359,7 @@ export function vistasNodos(ctx: ContextoVistas): AnyExtension[] {
   ];
 }
 
-/** Bloques internos de Notion sin contenido: no se muestran. */
+/** Bloques internos de Notion sin contenido: no se muestran. Solo para contenido ya importado; el conversor ya no los emite. */
 const OCULTOS = new Set(['ai_block', 'copy_indicator', 'synced_block']);
 
 /** Contenido que Notion no entregó (llegará con la exportación de archivos). */

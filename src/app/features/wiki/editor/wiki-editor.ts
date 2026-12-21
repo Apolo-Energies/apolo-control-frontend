@@ -105,14 +105,30 @@ export class WikiEditor implements OnDestroy {
   private seguirEnlace(e: MouseEvent): boolean {
     const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]:not([data-vista-control])');
     if (!a || e.button !== 0) return false;
-    const url = new URL(a.getAttribute('href') ?? '', location.origin);
-    e.preventDefault();
-    if (url.origin === location.origin && url.pathname.startsWith('/wiki/') && !(e.metaKey || e.ctrlKey)) {
-      void this.router.navigateByUrl(url.pathname + url.search + url.hash);
-    } else if (/^https?:$/.test(url.protocol)) {
-      window.open(url.href, '_blank', 'noopener,noreferrer');
+    let url: URL;
+    try {
+      url = new URL(a.getAttribute('href') ?? '', location.origin);
+    } catch {
+      return false;
     }
-    return true;
+    if (url.origin === location.origin && url.pathname.startsWith('/wiki/')) {
+      e.preventDefault();
+      // Como en las node views: con meta/ctrl/shift, pestaña nueva
+      if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(url.href, '_blank', 'noopener');
+      else this.irA(url.pathname + url.search + url.hash);
+      return true;
+    }
+    if (/^https?:$/.test(url.protocol)) {
+      e.preventDefault();
+      window.open(url.href, '_blank', 'noopener,noreferrer');
+      return true;
+    }
+    return false; // mailto:, tel:…: comportamiento por defecto
+  }
+
+  /** Navegación interna (enlaces de texto y node views). */
+  private irA(url: string): void {
+    void this.router.navigateByUrl(url);
   }
 
   json(): JSONContent {
@@ -180,7 +196,7 @@ export class WikiEditor implements OnDestroy {
   private contexto(): ContextoVistas {
     return {
       editable: () => this.editable(),
-      abrirPagina: (id) => void this.router.navigate(['/wiki', id]),
+      abrirPagina: (id) => this.irA(`/wiki/${id}`),
       pagina: (id) => this.store.nodo(id),
       alCambiarArbol: (fn) => {
         this.oyentesArbol.add(fn);

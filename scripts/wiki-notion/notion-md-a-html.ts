@@ -47,6 +47,8 @@ const documento = ventana.document;
 // Etiquetas de formato en línea que se dejan tal cual; el resto se renombra a n-<nombre>.
 const EN_LINEA = new Set(['b', 'strong', 'i', 'em', 'u', 's', 'del', 'strike', 'code', 'span', 'a', 'br', 'sub', 'sup', 'mark']);
 const VACIAS = new Set(['br', 'hr', 'img']);
+/** Bloques internos de Notion: sin contenido exportado se descartan. */
+const INTERNOS = new Set(['ai_block', 'synced_block', 'copy_indicator']);
 const ETIQUETA = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>/g;
 
 const ID = /([0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
@@ -370,6 +372,7 @@ class Conversor {
   }
 
   private noConvertido(tipo: string): string {
+    if (INTERNOS.has(tipo)) return ''; // interno y sin contenido: se descarta
     this.h.noConvertidos.push(tipo);
     return `<div${attrs({ 'data-wiki-unsupported': true, 'data-tipo-notion': tipo })}></div>`;
   }
@@ -594,6 +597,7 @@ class Conversor {
     const id = idDeUrlNotion(href);
     if (id) {
       const d = this.ctx.pagina(id);
+      // Prefijo /wiki/notion/: debe coincidir con ENLACE_NOTION de WikiImportService (backend)
       if (d.estado === 'pagina') return `<a href="/wiki/notion/${d.notionId}">${html}</a>`;
       if (d.estado === 'omitida') return html;
       return this.mencion(id, texto);

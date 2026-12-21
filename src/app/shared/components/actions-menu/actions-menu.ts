@@ -12,6 +12,8 @@ export interface ActionsMenuItem {
   separatorBefore?: boolean;
   /** Opción elegida (menú de estado): menuitemradio marcado. */
   checked?: boolean;
+  /** Línea informativa: texto pequeño, sin acción. */
+  info?: boolean;
   action: () => void;
 }
 

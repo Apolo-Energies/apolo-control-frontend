@@ -3,31 +3,23 @@
     "type": "doc",
     "content": [
       {
-        "type": "unsupported",
-        "attrs": {
-          "tipoNotion": "ai_block",
-          "texto": ""
-        }
-      },
-      {
-        "type": "unsupported",
-        "attrs": {
-          "tipoNotion": "synced_block",
-          "texto": ""
-        }
-      },
-      {
         "type": "bookmark",
         "attrs": {
           "url": "https://www.figma.com/design/ejemplo",
           "titulo": ""
         }
+      },
+      {
+        "type": "unsupported",
+        "attrs": {
+          "tipoNotion": "breadcrumb",
+          "texto": ""
+        }
       }
     ]
   },
   "noConvertidos": [
-    "ai_block",
-    "synced_block"
+    "breadcrumb"
   ],
   "enlacesExternos": [],
   "archivos": []

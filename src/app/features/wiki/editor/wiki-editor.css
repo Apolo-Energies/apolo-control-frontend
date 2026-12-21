@@ -195,7 +195,7 @@ wiki-editor { display: block; }
 .wiki-doc [data-wiki-columns] { display: flex; gap: 46px; margin: 4px 0; }
 .wiki-doc [data-wiki-column] { min-width: 0; padding-top: 2px; }
 
-/* Divisor entre columnas (hover y arrastre, como Notion) */
+/* Divisor entre columnas (hover y arrastre, como Notion); ancho = 2 × MEDIO_ANCHO de divisor-columnas.ts */
 .wiki-col-divisor {
   position: absolute;
   z-index: 1;
