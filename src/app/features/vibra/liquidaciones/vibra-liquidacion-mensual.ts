@@ -15,7 +15,7 @@ import { VibraColaboradorService } from '../../../core/services/vibra-colaborado
 import { VibraLiquidacionService } from '../../../core/services/vibra-liquidacion.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import {
-  EstadoLiquidacionMensual, VibraColaborador, VibraLiquidacionLinea, VibraLiquidacionMensual,
+  EstadoLiquidacionMensual, LIQUIDACION_RANGO_MAX_MESES, VibraColaborador, VibraLiquidacionLinea, VibraLiquidacionMensual,
   VibraLiquidacionResumenMes,
 } from '../../../core/models';
 import { formatDate, formatEuro, formatMonthLong, hoyIso } from '../../../shared/utils/format';
@@ -47,7 +47,18 @@ export class VibraLiquidacionMensualView {
   protected readonly mesesLoading = signal(false);
 
   protected clave = '';
-  protected mes = hoyMes();
+  /** Con mesHasta igual es un solo mes (guardar y pagar van por mes). */
+  protected mesDesde = hoyMes();
+  protected mesHasta = this.mesDesde;
+  /** «desde» antes del último cambio. */
+  private mesPrevio = this.mesDesde;
+  protected readonly rangoError = signal<string | null>(null);
+  protected readonly maxMeses = LIQUIDACION_RANGO_MAX_MESES;
+
+  /** Tabla de líneas de un mes: columnas y ancho mínimo (rem). Un rango añade la columna Mes. */
+  private static readonly COLUMNAS_LINEAS = 9;
+  private static readonly ANCHO_LINEAS = 70;
+  private static readonly ANCHO_COL_MES = 9.5;
 
   protected readonly pagarOpen = signal(false);
   protected fechaPago = hoyIso();
@@ -86,8 +97,30 @@ export class VibraLiquidacionMensualView {
 
   /** Abre un mes de la tabla de meses. */
   protected verMes(mes: string): void {
-    this.mes = mes;
+    this.mesDesde = mes;
+    this.mesHasta = mes;
+    this.mesPrevio = mes;
     this.load();
+  }
+
+  /** Con un solo mes elegido, mover «desde» mueve también «hasta». */
+  protected cambiarDesde(): void {
+    if (this.mesHasta === this.mesPrevio || !this.mesHasta) this.mesHasta = this.mesDesde;
+    this.mesPrevio = this.mesDesde;
+    this.load();
+  }
+
+  /** null si el rango vale; si no, el motivo. */
+  private validarRango(): string | null {
+    if (this.mesDesde > this.mesHasta) return 'El mes «hasta» no puede ir antes del mes «desde».';
+    if (mesesEntre(this.mesDesde, this.mesHasta) > LIQUIDACION_RANGO_MAX_MESES)
+      return `Como máximo ${LIQUIDACION_RANGO_MAX_MESES} meses a la vez.`;
+    return null;
+  }
+
+  /** Mes del resumen dentro del rango elegido. */
+  protected enRango(mes: string): boolean {
+    return mes >= this.mesDesde && mes <= this.mesHasta;
   }
 
   private loadMeses(): void {
@@ -112,10 +145,13 @@ export class VibraLiquidacionMensualView {
 
   protected load(): void {
     const seq = ++this.loadSeq;
-    if (!this.clave || !this.mes) { this.liq.set(null); return; }
+    if (!this.clave || !this.mesDesde || !this.mesHasta) { this.liq.set(null); return; }
+    const invalido = this.validarRango();
+    this.rangoError.set(invalido);
+    if (invalido) { this.liq.set(null); this.loading.set(false); return; }
     this.loading.set(true);
     this.error.set(null);
-    this.service.mensual(this.clave, this.mes).subscribe({
+    this.service.mensual(this.clave, this.mesDesde, this.mesHasta).subscribe({
       next: (l) => { if (seq !== this.loadSeq) return; this.liq.set(l); this.loading.set(false); },
       error: (err: HttpErrorResponse) => {
         if (seq !== this.loadSeq) return;
@@ -129,7 +165,7 @@ export class VibraLiquidacionMensualView {
   protected guardar(): void {
     // Lo que se ve, no lo último elegido (la carga puede ir por detrás)
     const l = this.liq();
-    if (!l) return;
+    if (!l?.mes) return;
     this.run(this.service.guardarMensual(l.clave, l.mes), 'Liquidación guardada');
   }
 
@@ -150,12 +186,16 @@ export class VibraLiquidacionMensualView {
   }
 
   protected exportar(): void {
-    this.service.exportMensual(this.clave, this.mes).subscribe({
+    // Lo que se ve, no lo último elegido
+    const l = this.liq();
+    if (!l) return;
+    this.service.exportMensual(l.clave, l.desde, l.hasta).subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         // Mismo nombre que da el servidor (VibraLiquidacionMensualController)
-        a.href = url; a.download = `liquidacion_vibra_${this.clave.trim().replace(/[^A-Za-z0-9]+/g, '_')}_${this.mes}.xlsx`;
+        const periodo = l.desde === l.hasta ? l.desde : `${l.desde}_${l.hasta}`;
+        a.href = url; a.download = `liquidacion_vibra_${l.clave.trim().replace(/[^A-Za-z0-9]+/g, '_')}_${periodo}.xlsx`;
         document.body.appendChild(a); a.click();
         document.body.removeChild(a); URL.revokeObjectURL(url);
       },
@@ -174,6 +214,26 @@ export class VibraLiquidacionMensualView {
 
   protected tipo(l: VibraLiquidacionLinea): string {
     return l.tipo === 'ANIVERSARIO' ? `Renovación (${l.aniversario}º año)` : l.tipo === 'ALTA' ? 'Alta' : 'Baja';
+  }
+
+  /** «Noviembre de 2026» o «Enero de 2026 – Marzo de 2026». */
+  protected periodo(l: VibraLiquidacionMensual): string {
+    return l.mes ? formatMonthLong(l.mes) : `${formatMonthLong(l.desde)} – ${formatMonthLong(l.hasta)}`;
+  }
+
+  /** Meses del rango con algo por estado: una insignia por estado, p. ej. «Pagada: 2» y «Borrador: 1». */
+  protected estadosRango(l: VibraLiquidacionMensual): { estado: EstadoLiquidacionMensual; n: number }[] {
+    return (['PAGADA', 'GUARDADA', 'BORRADOR'] as const)
+      .map((estado) => ({ estado, n: l.meses.filter((m) => m.estado === estado && (m.lineas > 0 || m.id)).length }))
+      .filter((e) => e.n > 0);
+  }
+
+  protected columnasLineas(l: VibraLiquidacionMensual): number {
+    return VibraLiquidacionMensualView.COLUMNAS_LINEAS + (l.mes ? 0 : 1);
+  }
+
+  protected anchoLineas(l: VibraLiquidacionMensual): string {
+    return `${VibraLiquidacionMensualView.ANCHO_LINEAS + (l.mes ? 0 : VibraLiquidacionMensualView.ANCHO_COL_MES)}rem`;
   }
 
   protected estadoTone(estado: EstadoLiquidacionMensual): StatusTone {
@@ -195,4 +255,10 @@ export class VibraLiquidacionMensualView {
 
 function hoyMes(): string {
   return hoyIso().slice(0, 7);
+}
+
+/** Meses de desde a hasta, ambos incluidos (AAAA-MM). */
+function mesesEntre(desde: string, hasta: string): number {
+  const [ad, md] = desde.split('-').map(Number), [ah, mh] = hasta.split('-').map(Number);
+  return (ah - ad) * 12 + (mh - md) + 1;
 }

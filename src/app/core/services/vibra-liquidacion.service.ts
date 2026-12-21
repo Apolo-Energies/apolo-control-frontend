@@ -28,9 +28,10 @@ export class VibraLiquidacionService {
 
   // ── Liquidación mensual por colaborador ──
 
-  mensual(clave: string, mes: string): Observable<VibraLiquidacionMensual> {
+  /** Un mes (desde = hasta) o varios juntos. */
+  mensual(clave: string, desde: string, hasta: string): Observable<VibraLiquidacionMensual> {
     return this.http.get<VibraLiquidacionMensual>(`${this.baseUrl}/mensual`, {
-      params: buildParams({ clave, mes }),
+      params: buildParams({ clave, desde, hasta }),
     });
   }
 
@@ -52,9 +53,9 @@ export class VibraLiquidacionService {
     return this.http.delete<void>(`${this.baseUrl}/mensual/${id}`);
   }
 
-  exportMensual(clave: string, mes: string): Observable<Blob> {
+  exportMensual(clave: string, desde: string, hasta: string): Observable<Blob> {
     return this.http.get(`${this.baseUrl}/mensual/export.xlsx`, {
-      params: buildParams({ clave, mes }),
+      params: buildParams({ clave, desde, hasta }),
       responseType: 'blob',
     });
   }
